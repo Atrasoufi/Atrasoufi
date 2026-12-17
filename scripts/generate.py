@@ -5,6 +5,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 import requests
 import xml.etree.ElementTree as ET
+from io import BytesIO
+from PIL import Image
 
 # --- تنظیمات اصلی پروفایل ---
 USERNAME = "Atrasoufi"
@@ -154,28 +156,61 @@ def save_svg(filename: str, content: str):
 
 
 # --- ۱. Header: گرید پیکسلی + نام + شعار ---
-# --- ۱. Header: گرید پیکسلی + انیمیشن تایپ نام + شعار ---
+def fetch_avatar_grid(size: int = 14):
+    """دانلود عکس پروفایل گیت‌هاب و تبدیل آن به ماتریس پیکسلی size×size."""
+    try:
+        resp = requests.get(f"https://github.com/{USERNAME}.png?size=200", timeout=15)
+        resp.raise_for_status()
+        img = Image.open(BytesIO(resp.content)).convert("RGB")
+        img = img.resize((size, size), Image.Resampling.LANCZOS)
+        return [[img.getpixel((c, r)) for c in range(size)] for r in range(size)]
+    except Exception as exc:
+        print(f"[WARN] Avatar fetch failed, using fallback pattern: {exc}")
+        return None
+
+
+# --- ۱. Header: آواتار واقعی پیکسلی + انیمیشن تایپ نام + شعار ---
 def gen_header():
     cells = []
-    pattern = [
-        [0, 1, 2, 3, 2, 1, 0],
-        [1, 3, 4, 4, 4, 3, 1],
-        [2, 4, 1, 4, 1, 4, 2],
-        [2, 4, 4, 3, 4, 4, 2],
-        [1, 3, 2, 4, 2, 3, 1],
-        [0, 2, 3, 3, 3, 2, 0],
-        [0, 1, 2, 1, 2, 1, 0],
-    ]
-    for r, row in enumerate(pattern):
-        for c, val in enumerate(row):
-            x = 28 + c * 15
-            y = 22 + r * 15
-            color = GRID_EMPTY if val == 0 else PALETTE[val]
-            delay = round((r + c) * 0.08, 2)
-            cells.append(
-                f'<rect x="{x}" y="{y}" width="12" height="12" rx="3" fill="{color}" '
-                f'class="pulse" style="animation-delay:{delay}s"/>'
-            )
+    size = 14
+    cell_step = 8.0
+    cell_size = 7.0
+    start_x, start_y = 24, 19
+
+    grid = fetch_avatar_grid(size)
+    if grid:
+        for r in range(size):
+            for c in range(size):
+                red, green, blue = grid[r][c]
+                x = start_x + c * cell_step
+                y = start_y + r * cell_step
+                color = f"rgb({red},{green},{blue})"
+                delay = round((r + c) * 0.04, 2)
+                cells.append(
+                    f'<rect x="{x:.1f}" y="{y:.1f}" width="{cell_size}" height="{cell_size}" rx="1.6" '
+                    f'fill="{color}" class="pulse" style="animation-delay:{delay}s"/>'
+                )
+    else:
+        # fallback همون ماتریس قبلی اگه اینترنت/گیت‌هاب در دسترس نبود
+        pattern = [
+            [0, 1, 2, 3, 2, 1, 0],
+            [1, 3, 4, 4, 4, 3, 1],
+            [2, 4, 1, 4, 1, 4, 2],
+            [2, 4, 4, 3, 4, 4, 2],
+            [1, 3, 2, 4, 2, 3, 1],
+            [0, 2, 3, 3, 3, 2, 0],
+            [0, 1, 2, 1, 2, 1, 0],
+        ]
+        for r, row in enumerate(pattern):
+            for c, val in enumerate(row):
+                x = 28 + c * 15
+                y = 22 + r * 15
+                color = GRID_EMPTY if val == 0 else PALETTE[val]
+                delay = round((r + c) * 0.08, 2)
+                cells.append(
+                    f'<rect x="{x}" y="{y}" width="12" height="12" rx="3" fill="{color}" '
+                    f'class="pulse" style="animation-delay:{delay}s"/>'
+                )
 
     title = f"{DISPLAY_NAME} @{USERNAME}"
     typed = "".join(
@@ -191,11 +226,11 @@ def gen_header():
         .accent {{ fill: #f778ba; }}
         .sub {{ fill: {TEXT_MUTED}; font-family: monospace; font-size: 13.5px; }}
         .badge {{ fill: #d2a8ff; font-family: monospace; font-size: 11px; }}
-        .pulse {{ animation: glow 2.4s ease-in-out infinite alternate; }}
+        .pulse {{ animation: glow 3.2s ease-in-out infinite alternate; }}
         .ch {{ opacity: 0; animation: type 0.01s forwards; }}
         @keyframes type {{ to {{ opacity: 1; }} }}
         @keyframes glow {{
-          0% {{ opacity: 0.35; }}
+          0% {{ opacity: 0.78; }}
           100% {{ opacity: 1; }}
         }}
       </style>
@@ -208,7 +243,6 @@ def gen_header():
     </svg>
     """
     save_svg("01-header.svg", svg)
-
 
 # --- ۲. About: شبیه خروجی دستور git log ---
 def gen_about():
