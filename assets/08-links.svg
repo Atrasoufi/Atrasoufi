@@ -1,0 +1,14 @@
+<svg width="820" height="72" viewBox="0 0 820 72" xmlns="http://www.w3.org/2000/svg">
+      <style>
+        .lbl { fill: #e6edf3; font-family: monospace; font-size: 12.5px; font-weight: bold; }
+      </style>
+      <rect width="820" height="72" rx="14" fill="#0d1117" stroke="#30363d"/>
+      <rect x="26" y="18" width="175" height="36" rx="8" fill="#1f1630" stroke="#a371f7"/>
+      <text x="113" y="40" text-anchor="middle" class="lbl">GitHub · @Atrasoufi</text>
+      <rect x="220" y="18" width="225" height="36" rx="8" fill="#2b1426" stroke="#f778ba"/>
+      <text x="332" y="40" text-anchor="middle" class="lbl">IG/TG · @BugCoffeeWithAtra</text>
+      <rect x="464" y="18" width="160" height="36" rx="8" fill="#161b22" stroke="#6e40c9"/>
+      <text x="544" y="40" text-anchor="middle" class="lbl">LinkedIn · Connect</text>
+      <rect x="643" y="18" width="150" height="36" rx="8" fill="#161b22" stroke="#d2a8ff"/>
+      <text x="718" y="40" text-anchor="middle" class="lbl">Email · Say Hi</text>
+    </svg>

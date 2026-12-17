@@ -1,0 +1,445 @@
+import os
+from datetime import datetime
+from pathlib import Path
+import requests
+
+# --- تنظیمات اصلی پروفایل ---
+USERNAME = "Atrasoufi"
+DISPLAY_NAME = "Zeynab (Atra)"
+TAGLINE = "Python & Django Backend Developer  •  Building • Debugging • Learning • Repeating"
+ASSETS_DIR = Path("assets")
+ASSETS_DIR.mkdir(exist_ok=True)
+
+# پالت رنگی تیره + بنفش و صورتی نئونی (شبیه Contribution Graph)
+BG = "#0d1117"
+CARD_BORDER = "#30363d"
+TEXT_MAIN = "#e6edf3"
+TEXT_MUTED = "#8b949e"
+GRID_EMPTY = "#161b22"
+PALETTE = ["#3b1d5e", "#6e40c9", "#a371f7", "#d2a8ff", "#f778ba"]  # از بنفش تیره تا صورتی نئونی
+
+HEADERS = {
+    "Accept": "application/vnd.github+json",
+    "User-Agent": f"{USERNAME}-readme-generator",
+}
+TOKEN = os.getenv("GITHUB_TOKEN")
+if TOKEN:
+    HEADERS["Authorization"] = f"Bearer {TOKEN}"
+
+
+# --- دریافت داده‌های واقعی از GitHub API ---
+def fetch_github_stats():
+    try:
+        user_resp = requests.get(f"https://api.github.com/users/{USERNAME}", headers=HEADERS, timeout=15)
+        user_resp.raise_for_status()
+        user = user_resp.json()
+
+        repos_resp = requests.get(
+            f"https://api.github.com/users/{USERNAME}/repos?per_page=100&type=owner&sort=updated",
+            headers=HEADERS,
+            timeout=15,
+        )
+        repos_resp.raise_for_status()
+        repos = [r for r in repos_resp.json() if not r.get("fork")]
+
+        total_stars = sum(r.get("stargazers_count", 0) for r in repos)
+        total_forks = sum(r.get("forks_count", 0) for r in repos)
+        lang_counts = {}
+        for r in repos:
+            lang = r.get("language")
+            if lang:
+                lang_counts[lang] = lang_counts.get(lang, 0) + 1
+
+        total_lang_repos = sum(lang_counts.values()) or 1
+        lang_percents = sorted(
+            [(k, round((v / total_lang_repos) * 100)) for k, v in lang_counts.items()],
+            key=lambda x: x[1],
+            reverse=True,
+        )[:5]
+
+        # نرمال‌سازی مجموع درصدها به ۱۰۰ مربع دقیق
+        diff = 100 - sum(p for _, p in lang_percents)
+        if lang_percents and diff != 0:
+            name, val = lang_percents[0]
+            lang_percents[0] = (name, max(1, val + diff))
+
+        return {
+            "public_repos": user.get("public_repos", len(repos)),
+            "followers": user.get("followers", 0),
+            "stars": total_stars,
+            "forks": total_forks,
+            "languages": lang_percents or [("Python", 55), ("JavaScript", 20), ("HTML", 15), ("CSS", 10)],
+        }
+    except Exception as exc:
+        print(f"[WARN] GitHub API fallback triggered: {exc}")
+        return {
+            "public_repos": 18,
+            "followers": 25,
+            "stars": 14,
+            "forks": 3,
+            "languages": [("Python", 55), ("JavaScript", 20), ("TypeScript", 10), ("HTML", 10), ("CSS", 5)],
+        }
+
+
+def save_svg(filename: str, content: str):
+    path = ASSETS_DIR / filename
+    path.write_text(content.strip() + "\n", encoding="utf-8")
+    print(f"[OK] Generated {path}")
+
+
+# --- ۱. Header: گرید پیکسلی + نام + شعار ---
+def gen_header():
+    cells = []
+    # ماتریس پیکسلی انتزاعی سمت چپ (شبیه آواتار مربعی)
+    pattern = [
+        [0, 1, 2, 3, 2, 1, 0],
+        [1, 3, 4, 4, 4, 3, 1],
+        [2, 4, 1, 4, 1, 4, 2],
+        [2, 4, 4, 3, 4, 4, 2],
+        [1, 3, 2, 4, 2, 3, 1],
+        [0, 2, 3, 3, 3, 2, 0],
+        [0, 1, 2, 1, 2, 1, 0],
+    ]
+    for r, row in enumerate(pattern):
+        for c, val in enumerate(row):
+            x = 28 + c * 15
+            y = 22 + r * 15
+            color = GRID_EMPTY if val == 0 else PALETTE[val]
+            delay = round((r + c) * 0.08, 2)
+            cells.append(
+                f'<rect x="{x}" y="{y}" width="12" height="12" rx="3" fill="{color}" '
+                f'class="pulse" style="animation-delay:{delay}s"/>'
+            )
+
+    svg = f"""
+    <svg width="820" height="150" viewBox="0 0 820 150" xmlns="http://www.w3.org/2000/svg">
+      <style>
+        .title {{ fill: {TEXT_MAIN}; font-family: 'Segoe UI', monospace, sans-serif; font-size: 32px; font-weight: 800; }}
+        .accent {{ fill: #f778ba; }}
+        .sub {{ fill: {TEXT_MUTED}; font-family: monospace; font-size: 13.5px; }}
+        .badge {{ fill: #d2a8ff; font-family: monospace; font-size: 11px; }}
+        .pulse {{ animation: glow 2.4s ease-in-out infinite alternate; }}
+        @keyframes glow {{
+          0% {{ opacity: 0.35; }}
+          100% {{ opacity: 1; }}
+        }}
+      </style>
+      <rect width="820" height="150" rx="14" fill="{BG}" stroke="{CARD_BORDER}"/>
+      {''.join(cells)}
+      <text x="155" y="64" class="title">{DISPLAY_NAME} <tspan class="accent">@{USERNAME}</tspan></text>
+      <text x="155" y="92" class="sub">{TAGLINE}</text>
+      <rect x="155" y="106" width="215" height="22" rx="6" fill="#1f1630" stroke="#6e40c9"/>
+      <text x="167" y="121" class="badge">● Open to Backend Roles &amp; Internships</text>
+    </svg>
+    """
+    save_svg("01-header.svg", svg)
+
+
+# --- ۲. About: شبیه خروجی دستور git log ---
+def gen_about():
+    commits = [
+        ("a7c91f2", "HEAD -> main", "Focused on Python, Django, DRF, PostgreSQL & Docker"),
+        ("4e2b8d0", "origin/main", "Project Lead on Atrasoufi/ecommerce-drf-api"),
+        ("91f0c3a", "feature/sql", "Optimizing queries with EXPLAIN & Django Debug Toolbar"),
+        ("2d5e1b8", "brand/atra", "Sharing dev notes on @BugCoffeeWithAtra"),
+    ]
+    rows = []
+    for i, (sha, ref, msg) in enumerate(commits):
+        y = 58 + i * 28
+        delay = round(i * 0.25, 2)
+        rows.append(f"""
+        <g class="fade" style="animation-delay:{delay}s">
+          <rect x="26" y="{y-11}" width="10" height="10" rx="2" fill="{PALETTE[min(i+1, 4)]}"/>
+          <text x="46" y="{y}" class="sha">{sha}</text>
+          <text x="112" y="{y}" class="ref">({ref})</text>
+          <text x="235" y="{y}" class="msg">{msg}</text>
+        </g>
+        """)
+
+    svg = f"""
+    <svg width="820" height="175" viewBox="0 0 820 175" xmlns="http://www.w3.org/2000/svg">
+      <style>
+        .hdr {{ fill: #f778ba; font-family: monospace; font-size: 13px; font-weight: bold; }}
+        .sha {{ fill: #d2a8ff; font-family: monospace; font-size: 12.5px; }}
+        .ref {{ fill: #a371f7; font-family: monospace; font-size: 11.5px; }}
+        .msg {{ fill: {TEXT_MAIN}; font-family: monospace; font-size: 12.5px; }}
+        .fade {{ opacity: 0; animation: show 0.6s forwards; }}
+        @keyframes show {{ to {{ opacity: 1; }} }}
+      </style>
+      <rect width="820" height="175" rx="14" fill="{BG}" stroke="{CARD_BORDER}"/>
+      <text x="26" y="30" class="hdr">$ git log --oneline --decorate -n 4</text>
+      {''.join(rows)}
+    </svg>
+    """
+    save_svg("02-about.svg", svg)
+
+
+# --- ۳. Stack: بلوک‌های تکنولوژی ---
+def gen_stack():
+    tools = [
+        "Python", "Django", "DRF", "PostgreSQL", "MySQL",
+        "Docker", "Git", "GitHub Actions", "Linux", "SQL",
+        "React", "TypeScript", "Ruff", "Postman", "macOS / zsh",
+    ]
+    boxes = []
+    cols = 5
+    for idx, tool in enumerate(tools):
+        r, c = divmod(idx, cols)
+        x = 26 + c * 155
+        y = 48 + r * 36
+        border = PALETTE[(idx % 4) + 1]
+        delay = round(idx * 0.08, 2)
+        boxes.append(f"""
+        <g class="pop" style="animation-delay:{delay}s">
+          <rect x="{x}" y="{y}" width="142" height="26" rx="6" fill="#161b22" stroke="{border}" stroke-width="1.2"/>
+          <rect x="{x+7}" y="{y+8}" width="10" height="10" rx="2" fill="{border}"/>
+          <text x="{x+24}" y="{y+17}" class="lbl">{tool}</text>
+        </g>
+        """)
+
+    svg = f"""
+    <svg width="820" height="168" viewBox="0 0 820 168" xmlns="http://www.w3.org/2000/svg">
+      <style>
+        .hdr {{ fill: #d2a8ff; font-family: monospace; font-size: 13px; font-weight: bold; }}
+        .lbl {{ fill: {TEXT_MAIN}; font-family: monospace; font-size: 12px; }}
+        .pop {{ opacity: 0; animation: appear 0.5s forwards; }}
+        @keyframes appear {{ to {{ opacity: 1; }} }}
+      </style>
+      <rect width="820" height="168" rx="14" fill="{BG}" stroke="{CARD_BORDER}"/>
+      <text x="26" y="29" class="hdr">// TECH STACK</text>
+      {''.join(boxes)}
+    </svg>
+    """
+    save_svg("03-stack.svg", svg)
+
+
+# --- ۴. Stats: برج‌هایی از مربع ---
+def gen_stats(stats):
+    metrics = [
+        ("Repos", stats["public_repos"], 5),
+        ("Stars", stats["stars"], 4),
+        ("Forks", stats["forks"], 3),
+        ("Followers", stats["followers"], 4),
+    ]
+    max_val = max([m[1] for m in metrics] + [1])
+    items = []
+    for idx, (label, val, color_idx) in enumerate(metrics):
+        base_x = 80 + idx * 185
+        blocks = max(1, min(8, round((val / max_val) * 8)))
+        tower = []
+        for b in range(blocks):
+            by = 128 - b * 12
+            delay = round(b * 0.1 + idx * 0.15, 2)
+            tower.append(
+                f'<rect x="{base_x}" y="{by}" width="64" height="9" rx="2" '
+                f'fill="{PALETTE[min(color_idx, 4)]}" class="rise" style="animation-delay:{delay}s"/>'
+            )
+        items.append(f"""
+        {''.join(tower)}
+        <text x="{base_x+32}" y="156" text-anchor="middle" class="val">{val}</text>
+        <text x="{base_x+32}" y="172" text-anchor="middle" class="lbl">{label}</text>
+        """)
+
+    svg = f"""
+    <svg width="820" height="190" viewBox="0 0 820 190" xmlns="http://www.w3.org/2000/svg">
+      <style>
+        .hdr {{ fill: #f778ba; font-family: monospace; font-size: 13px; font-weight: bold; }}
+        .val {{ fill: {TEXT_MAIN}; font-family: monospace; font-size: 16px; font-weight: bold; }}
+        .lbl {{ fill: {TEXT_MUTED}; font-family: monospace; font-size: 11.5px; }}
+        .rise {{ opacity: 0; animation: up 0.5s forwards; }}
+        @keyframes up {{ to {{ opacity: 1; }} }}
+      </style>
+      <rect width="820" height="190" rx="14" fill="{BG}" stroke="{CARD_BORDER}"/>
+      <text x="26" y="29" class="hdr">// GITHUB STATS (LIVE API)</text>
+      {''.join(items)}
+    </svg>
+    """
+    save_svg("04-stats.svg", svg)
+
+
+# --- ۵. Languages: دقیقاً ۱۰۰ مربع (هر مربع = ۱ درصد) ---
+def gen_languages(stats):
+    langs = stats["languages"]
+    grid_colors = []
+    legend = []
+    for idx, (name, pct) in enumerate(langs):
+        color = PALETTE[min(idx, 4)] if idx < 4 else "#f778ba"
+        if idx == 0:
+            color = "#a371f7"
+        elif idx == 1:
+            color = "#f778ba"
+        elif idx == 2:
+            color = "#d2a8ff"
+        elif idx == 3:
+            color = "#6e40c9"
+        else:
+            color = "#3b1d5e"
+        grid_colors.extend([color] * pct)
+        lx = 340 + (idx % 2) * 220
+        ly = 62 + (idx // 2) * 32
+        legend.append(f"""
+        <rect x="{lx}" y="{ly-10}" width="12" height="12" rx="3" fill="{color}"/>
+        <text x="{lx+20}" y="{ly}" class="lbl">{name} — <tspan class="pct">{pct}%</tspan></text>
+        """)
+
+    grid_colors = (grid_colors + [GRID_EMPTY] * 100)[:100]
+    squares = []
+    for i, color in enumerate(grid_colors):
+        r, c = divmod(i, 20)
+        x = 26 + c * 14
+        y = 52 + r * 14
+        squares.append(f'<rect x="{x}" y="{y}" width="11" height="11" rx="2" fill="{color}"/>')
+
+    svg = f"""
+    <svg width="820" height="145" viewBox="0 0 820 145" xmlns="http://www.w3.org/2000/svg">
+      <style>
+        .hdr {{ fill: #d2a8ff; font-family: monospace; font-size: 13px; font-weight: bold; }}
+        .lbl {{ fill: {TEXT_MAIN}; font-family: monospace; font-size: 12.5px; }}
+        .pct {{ fill: #f778ba; font-weight: bold; }}
+      </style>
+      <rect width="820" height="145" rx="14" fill="{BG}" stroke="{CARD_BORDER}"/>
+      <text x="26" y="29" class="hdr">// LANGUAGES (100 SQUARES = 100%)</text>
+      {''.join(squares)}
+      {''.join(legend)}
+    </svg>
+    """
+    save_svg("05-languages.svg", svg)
+
+
+# --- ۶. Streak: نمودار فعالیت نمایشی سالانه ---
+def gen_streak():
+    cells = []
+    for week in range(44):
+        for day in range(7):
+            x = 26 + week * 17.4
+            y = 48 + day * 14
+            level = (week * 3 + day * 5) % 9
+            if 18 <= week <= 24:  # برجسته‌سازی یک بازه تداوم فعالیت (Streak)
+                color = "#f778ba" if level > 3 else "#d2a8ff"
+            elif level < 3:
+                color = GRID_EMPTY
+            elif level < 5:
+                color = PALETTE[0]
+            elif level < 7:
+                color = PALETTE[1]
+            else:
+                color = PALETTE[2]
+            delay = round((week % 12) * 0.05, 2)
+            cells.append(
+                f'<rect x="{x:.1f}" y="{y}" width="12" height="10" rx="2" fill="{color}" '
+                f'class="twinkle" style="animation-delay:{delay}s"/>'
+            )
+
+    svg = f"""
+    <svg width="820" height="162" viewBox="0 0 820 162" xmlns="http://www.w3.org/2000/svg">
+      <style>
+        .hdr {{ fill: #f778ba; font-family: monospace; font-size: 13px; font-weight: bold; }}
+        .sub {{ fill: {TEXT_MUTED}; font-family: monospace; font-size: 11px; }}
+        .twinkle {{ animation: beat 3.5s infinite alternate; }}
+        @keyframes beat {{ 0% {{ opacity: 0.7; }} 100% {{ opacity: 1; }} }}
+      </style>
+      <rect width="820" height="162" rx="14" fill="{BG}" stroke="{CARD_BORDER}"/>
+      <text x="26" y="29" class="hdr">// CONSISTENCY &amp; STREAK</text>
+      <text x="794" y="29" text-anchor="end" class="sub">Highlighted: Peak Streak Window</text>
+      {''.join(cells)}
+    </svg>
+    """
+    save_svg("06-streak.svg", svg)
+
+
+# --- ۷. Projects: ۴ کارت پروژه شاخص ---
+def gen_projects():
+    projects = [
+        ("ecommerce-drf-api", "Django • DRF • SimpleJWT • PostgreSQL", "Project Lead &amp; Backend Architecture"),
+        ("github-activity-visualizer", "Django • DRF • Docker • Ruff", "Fresh/Stale Caching &amp; 31 Passing Tests"),
+        ("hangman-python", "Python CLI", "Modular Game with ASCII Stages"),
+        ("zeinab-portfolio", "Web Portfolio", "Personal Developer Showcase"),
+    ]
+    cards = []
+    for i, (name, stack, desc) in enumerate(projects):
+        r, c = divmod(i, 2)
+        x = 26 + c * 392
+        y = 48 + r * 72
+        accent = PALETTE[i + 1]
+        cards.append(f"""
+        <rect x="{x}" y="{y}" width="376" height="60" rx="10" fill="#161b22" stroke="{CARD_BORDER}"/>
+        <rect x="{x}" y="{y}" width="6" height="60" rx="3" fill="{accent}"/>
+        <text x="{x+18}" y="{y+23}" class="name">{name}</text>
+        <text x="{x+18}" y="{y+40}" class="desc">{desc}</text>
+        <text x="{x+18}" y="{y+53}" class="stack">{stack}</text>
+        """)
+
+    svg = f"""
+    <svg width="820" height="196" viewBox="0 0 820 196" xmlns="http://www.w3.org/2000/svg">
+      <style>
+        .hdr {{ fill: #d2a8ff; font-family: monospace; font-size: 13px; font-weight: bold; }}
+        .name {{ fill: {TEXT_MAIN}; font-family: monospace; font-size: 13.5px; font-weight: bold; }}
+        .desc {{ fill: {TEXT_MUTED}; font-family: monospace; font-size: 11px; }}
+        .stack {{ fill: #f778ba; font-family: monospace; font-size: 10.5px; }}
+      </style>
+      <rect width="820" height="196" rx="14" fill="{BG}" stroke="{CARD_BORDER}"/>
+      <text x="26" y="29" class="hdr">// FEATURED REPOSITORIES</text>
+      {''.join(cards)}
+    </svg>
+    """
+    save_svg("07-projects.svg", svg)
+
+
+# --- ۸. Links: نوار ارتباطی ---
+def gen_links():
+    svg = f"""
+    <svg width="820" height="72" viewBox="0 0 820 72" xmlns="http://www.w3.org/2000/svg">
+      <style>
+        .lbl {{ fill: {TEXT_MAIN}; font-family: monospace; font-size: 12.5px; font-weight: bold; }}
+      </style>
+      <rect width="820" height="72" rx="14" fill="{BG}" stroke="{CARD_BORDER}"/>
+      <rect x="26" y="18" width="175" height="36" rx="8" fill="#1f1630" stroke="#a371f7"/>
+      <text x="113" y="40" text-anchor="middle" class="lbl">GitHub · @Atrasoufi</text>
+      <rect x="220" y="18" width="225" height="36" rx="8" fill="#2b1426" stroke="#f778ba"/>
+      <text x="332" y="40" text-anchor="middle" class="lbl">IG/TG · @BugCoffeeWithAtra</text>
+      <rect x="464" y="18" width="160" height="36" rx="8" fill="#161b22" stroke="#6e40c9"/>
+      <text x="544" y="40" text-anchor="middle" class="lbl">LinkedIn · Connect</text>
+      <rect x="643" y="18" width="150" height="36" rx="8" fill="#161b22" stroke="#d2a8ff"/>
+      <text x="718" y="40" text-anchor="middle" class="lbl">Email · Say Hi</text>
+    </svg>
+    """
+    save_svg("08-links.svg", svg)
+
+
+# --- ۹. Footer: ترمینال Everything up-to-date ---
+def gen_footer():
+    updated = datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC")
+    svg = f"""
+    <svg width="820" height="84" viewBox="0 0 820 84" xmlns="http://www.w3.org/2000/svg">
+      <style>
+        .cmd {{ fill: {TEXT_MAIN}; font-family: monospace; font-size: 13px; }}
+        .ok {{ fill: #f778ba; font-family: monospace; font-size: 13px; font-weight: bold; }}
+        .ts {{ fill: {TEXT_MUTED}; font-family: monospace; font-size: 11px; }}
+        .cur {{ animation: blink 1s step-end infinite; }}
+        @keyframes blink {{ 50% {{ opacity: 0; }} }}
+      </style>
+      <rect width="820" height="84" rx="14" fill="{BG}" stroke="{CARD_BORDER}"/>
+      <text x="26" y="34" class="cmd">$ git push origin main</text>
+      <text x="26" y="58" class="ok">Everything up-to-date</text>
+      <rect x="200" y="47" width="8" height="14" fill="#d2a8ff" class="cur"/>
+      <text x="794" y="58" text-anchor="end" class="ts">Auto-updated: {updated}</text>
+    </svg>
+    """
+    save_svg("09-footer.svg", svg)
+
+
+def main():
+    stats = fetch_github_stats()
+    gen_header()
+    gen_about()
+    gen_stack()
+    gen_stats(stats)
+    gen_languages(stats)
+    gen_streak()
+    gen_projects()
+    gen_links()
+    gen_footer()
+
+
+if __name__ == "__main__":
+    main()
