@@ -1,12 +1,13 @@
 import os
-from datetime import datetime
+import html
+from datetime import datetime, timezone
 from pathlib import Path
 import requests
 
 # --- تنظیمات اصلی پروفایل ---
 USERNAME = "Atrasoufi"
 DISPLAY_NAME = "Zeynab (Atra)"
-TAGLINE = "Python &amp; Django Backend Developer  •  Building • Debugging • Learning • Repeating"
+TAGLINE = "Python & Django Backend Developer  •  Building • Debugging • Learning • Repeating"
 ASSETS_DIR = Path("assets")
 ASSETS_DIR.mkdir(exist_ok=True)
 
@@ -25,6 +26,11 @@ HEADERS = {
 TOKEN = os.getenv("GITHUB_TOKEN")
 if TOKEN:
     HEADERS["Authorization"] = f"Bearer {TOKEN}"
+
+
+def esc(text: str) -> str:
+    """Escape special XML characters for safe use inside SVG text nodes."""
+    return html.escape(str(text), quote=True)
 
 
 # --- دریافت داده‌های واقعی از GitHub API ---
@@ -126,8 +132,8 @@ def gen_header():
       </style>
       <rect width="820" height="150" rx="14" fill="{BG}" stroke="{CARD_BORDER}"/>
       {''.join(cells)}
-      <text x="155" y="64" class="title">{DISPLAY_NAME} <tspan class="accent">@{USERNAME}</tspan></text>
-      <text x="155" y="92" class="sub">{TAGLINE}</text>
+      <text x="155" y="64" class="title">{esc(DISPLAY_NAME)} <tspan class="accent">@{esc(USERNAME)}</tspan></text>
+      <text x="155" y="92" class="sub">{esc(TAGLINE)}</text>
       <rect x="155" y="106" width="215" height="22" rx="6" fill="#1f1630" stroke="#6e40c9"/>
       <text x="167" y="121" class="badge">● Open to Backend Roles &amp; Internships</text>
     </svg>
@@ -138,7 +144,7 @@ def gen_header():
 # --- ۲. About: شبیه خروجی دستور git log ---
 def gen_about():
     commits = [
-        ("a7c91f2", "HEAD -&gt; main", "Focused on Python, Django, DRF, PostgreSQL &amp; Docker"),
+        ("a7c91f2", "HEAD -> main", "Focused on Python, Django, DRF, PostgreSQL & Docker"),
         ("4e2b8d0", "origin/main", "Project Lead on Atrasoufi/ecommerce-drf-api"),
         ("91f0c3a", "feature/sql", "Optimizing queries with EXPLAIN & Django Debug Toolbar"),
         ("2d5e1b8", "brand/atra", "Sharing dev notes on @BugCoffeeWithAtra"),
@@ -150,9 +156,9 @@ def gen_about():
         rows.append(f"""
         <g class="fade" style="animation-delay:{delay}s">
           <rect x="26" y="{y-11}" width="10" height="10" rx="2" fill="{PALETTE[min(i+1, 4)]}"/>
-          <text x="46" y="{y}" class="sha">{sha}</text>
-          <text x="112" y="{y}" class="ref">({ref})</text>
-          <text x="235" y="{y}" class="msg">{msg}</text>
+          <text x="46" y="{y}" class="sha">{esc(sha)}</text>
+          <text x="112" y="{y}" class="ref">({esc(ref)})</text>
+          <text x="235" y="{y}" class="msg">{esc(msg)}</text>
         </g>
         """)
 
@@ -193,7 +199,7 @@ def gen_stack():
         <g class="pop" style="animation-delay:{delay}s">
           <rect x="{x}" y="{y}" width="142" height="26" rx="6" fill="#161b22" stroke="{border}" stroke-width="1.2"/>
           <rect x="{x+7}" y="{y+8}" width="10" height="10" rx="2" fill="{border}"/>
-          <text x="{x+24}" y="{y+17}" class="lbl">{tool}</text>
+          <text x="{x+24}" y="{y+17}" class="lbl">{esc(tool)}</text>
         </g>
         """)
 
@@ -236,8 +242,8 @@ def gen_stats(stats):
             )
         items.append(f"""
         {''.join(tower)}
-        <text x="{base_x+32}" y="156" text-anchor="middle" class="val">{val}</text>
-        <text x="{base_x+32}" y="172" text-anchor="middle" class="lbl">{label}</text>
+        <text x="{base_x+32}" y="156" text-anchor="middle" class="val">{esc(val)}</text>
+        <text x="{base_x+32}" y="172" text-anchor="middle" class="lbl">{esc(label)}</text>
         """)
 
     svg = f"""
@@ -279,7 +285,7 @@ def gen_languages(stats):
         ly = 62 + (idx // 2) * 32
         legend.append(f"""
         <rect x="{lx}" y="{ly-10}" width="12" height="12" rx="3" fill="{color}"/>
-        <text x="{lx+20}" y="{ly}" class="lbl">{name} — <tspan class="pct">{pct}%</tspan></text>
+        <text x="{lx+20}" y="{ly}" class="lbl">{esc(name)} — <tspan class="pct">{esc(pct)}%</tspan></text>
         """)
 
     grid_colors = (grid_colors + [GRID_EMPTY] * 100)[:100]
@@ -350,8 +356,8 @@ def gen_streak():
 # --- ۷. Projects: ۴ کارت پروژه شاخص ---
 def gen_projects():
     projects = [
-        ("ecommerce-drf-api", "Django • DRF • SimpleJWT • PostgreSQL", "Project Lead &amp; Backend Architecture"),
-        ("github-activity-visualizer", "Django • DRF • Docker • Ruff", "Fresh/Stale Caching &amp; 31 Passing Tests"),
+        ("ecommerce-drf-api", "Django • DRF • SimpleJWT • PostgreSQL", "Project Lead & Backend Architecture"),
+        ("github-activity-visualizer", "Django • DRF • Docker • Ruff", "Fresh/Stale Caching & 31 Passing Tests"),
         ("hangman-python", "Python CLI", "Modular Game with ASCII Stages"),
         ("zeinab-portfolio", "Web Portfolio", "Personal Developer Showcase"),
     ]
@@ -364,9 +370,9 @@ def gen_projects():
         cards.append(f"""
         <rect x="{x}" y="{y}" width="376" height="60" rx="10" fill="#161b22" stroke="{CARD_BORDER}"/>
         <rect x="{x}" y="{y}" width="6" height="60" rx="3" fill="{accent}"/>
-        <text x="{x+18}" y="{y+23}" class="name">{name}</text>
-        <text x="{x+18}" y="{y+40}" class="desc">{desc}</text>
-        <text x="{x+18}" y="{y+53}" class="stack">{stack}</text>
+        <text x="{x+18}" y="{y+23}" class="name">{esc(name)}</text>
+        <text x="{x+18}" y="{y+40}" class="desc">{esc(desc)}</text>
+        <text x="{x+18}" y="{y+53}" class="stack">{esc(stack)}</text>
         """)
 
     svg = f"""
@@ -408,7 +414,7 @@ def gen_links():
 
 # --- ۹. Footer: ترمینال Everything up-to-date ---
 def gen_footer():
-    updated = datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC")
+    updated = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     svg = f"""
     <svg width="820" height="84" viewBox="0 0 820 84" xmlns="http://www.w3.org/2000/svg">
       <style>
@@ -422,7 +428,7 @@ def gen_footer():
       <text x="26" y="34" class="cmd">$ git push origin main</text>
       <text x="26" y="58" class="ok">Everything up-to-date</text>
       <rect x="200" y="47" width="8" height="14" fill="#d2a8ff" class="cur"/>
-      <text x="794" y="58" text-anchor="end" class="ts">Auto-updated: {updated}</text>
+      <text x="794" y="58" text-anchor="end" class="ts">Auto-updated: {esc(updated)}</text>
     </svg>
     """
     save_svg("09-footer.svg", svg)
