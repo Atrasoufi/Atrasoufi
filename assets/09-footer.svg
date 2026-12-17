@@ -4,11 +4,18 @@
         .ok { fill: #f778ba; font-family: monospace; font-size: 13px; font-weight: bold; }
         .ts { fill: #8b949e; font-family: monospace; font-size: 11px; }
         .cur { animation: blink 1s step-end infinite; }
+        .prog { opacity: 0.15; animation: progLoop 6s ease-in-out infinite; }
         @keyframes blink { 50% { opacity: 0; } }
+        @keyframes progLoop {
+          0%, 10% { opacity: 0.15; }
+          22%, 75% { opacity: 1; }
+          90%, 100% { opacity: 0.15; }
+        }
       </style>
       <rect width="820" height="84" rx="14" fill="#0d1117" stroke="#30363d"/>
       <text x="26" y="34" class="cmd">$ git push origin main</text>
+      <rect x="225" y="24" width="10" height="10" rx="2" fill="#6e40c9" class="prog" style="animation-delay:0.0s"/><rect x="239" y="24" width="10" height="10" rx="2" fill="#a371f7" class="prog" style="animation-delay:0.12s"/><rect x="253" y="24" width="10" height="10" rx="2" fill="#d2a8ff" class="prog" style="animation-delay:0.24s"/><rect x="267" y="24" width="10" height="10" rx="2" fill="#f778ba" class="prog" style="animation-delay:0.36s"/><rect x="281" y="24" width="10" height="10" rx="2" fill="#6e40c9" class="prog" style="animation-delay:0.48s"/><rect x="295" y="24" width="10" height="10" rx="2" fill="#a371f7" class="prog" style="animation-delay:0.6s"/><rect x="309" y="24" width="10" height="10" rx="2" fill="#d2a8ff" class="prog" style="animation-delay:0.72s"/><rect x="323" y="24" width="10" height="10" rx="2" fill="#f778ba" class="prog" style="animation-delay:0.84s"/><rect x="337" y="24" width="10" height="10" rx="2" fill="#6e40c9" class="prog" style="animation-delay:0.96s"/><rect x="351" y="24" width="10" height="10" rx="2" fill="#a371f7" class="prog" style="animation-delay:1.08s"/><rect x="365" y="24" width="10" height="10" rx="2" fill="#d2a8ff" class="prog" style="animation-delay:1.2s"/><rect x="379" y="24" width="10" height="10" rx="2" fill="#f778ba" class="prog" style="animation-delay:1.32s"/><rect x="393" y="24" width="10" height="10" rx="2" fill="#6e40c9" class="prog" style="animation-delay:1.44s"/><rect x="407" y="24" width="10" height="10" rx="2" fill="#a371f7" class="prog" style="animation-delay:1.56s"/>
       <text x="26" y="58" class="ok">Everything up-to-date</text>
       <rect x="200" y="47" width="8" height="14" fill="#d2a8ff" class="cur"/>
-      <text x="794" y="58" text-anchor="end" class="ts">Auto-updated: 2026-12-17 15:08 UTC</text>
+      <text x="794" y="58" text-anchor="end" class="ts">Auto-updated: 2026-12-17 16:51 UTC</text>
     </svg>

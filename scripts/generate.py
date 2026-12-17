@@ -24,7 +24,7 @@ CARD_BORDER = "#30363d"
 TEXT_MAIN = "#e6edf3"
 TEXT_MUTED = "#8b949e"
 GRID_EMPTY = "#161b22"
-PALETTE = ["#3b1d5e", "#6e40c9", "#a371f7", "#d2a8ff", "#f778ba"]  # از بنفش تیره تا صورتی نئونی
+PALETTE = ["#3b1d5e", "#6e40c9", "#a371f7", "#d2a8ff", "#f778ba"]
 
 HEADERS = {
     "Accept": "application/vnd.github+json",
@@ -136,7 +136,6 @@ def compute_streaks(days):
     for day in days:
         run = run + 1 if day["contributionCount"] else 0
         longest = max(longest, run)
-    # امروز هنوز تمام نشده؛ خالی بودنش streak فعلی را صفر نمی‌کند
     if days and not days[-1]["contributionCount"]:
         days = days[:-1]
     current = 0
@@ -150,31 +149,27 @@ def compute_streaks(days):
 def save_svg(filename: str, content: str):
     path = ASSETS_DIR / filename
     cleaned = content.strip()
-    ET.fromstring(cleaned)  # اگر XML خراب باشد، همین‌جا خطا می‌دهد
+    ET.fromstring(cleaned)
     path.write_text(cleaned + "\n", encoding="utf-8")
     print(f"[OK] Generated {path}")
 
 
-# --- ۱. Header: آواتار واقعی ۴۲×۴۲ Duotone نئونی + تایپ نام + شعار ---
+# --- ۱. Header: آواتار واقعی ۴۲×۴۲ Duotone + انیمیشن تایپ چرخه‌ای ---
 def fetch_avatar_grid(size: int = 42):
-    """نسخه ۴۲×۴۲ با تیز کردن جزئیات چهره و حفظ سایه‌ها (بدون سوختن صورت)."""
     try:
         resp = requests.get(f"https://github.com/{USERNAME}.png?size=400", timeout=15)
         resp.raise_for_status()
         img = Image.open(BytesIO(resp.content)).convert("L")
-
-        # تیز کردن ملایم قبل از کوچک کردن تا چشم و ابرو واضح‌تر بشن
         img = img.filter(ImageFilter.UnsharpMask(radius=2, percent=140, threshold=3))
         img = img.resize((size, size), Image.Resampling.LANCZOS)
 
-        # پالت بنفش-صورتی با طیف میانی بازتر تا صورت یکدست صورتی نشه
         ramp = [
-            (15, 11, 24),    # پس‌زمینه تیره
-            (38, 19, 64),    # بنفش عمیق (سایه چشم و مو)
-            (78, 38, 138),   # بنفش اصلی
-            (132, 62, 168),  # بنفش-ارغوانی
-            (192, 86, 152),  # صورتی ملایم
-            (235, 148, 192), # هایلایت کنترل‌شده (کلاه و نور صورت)
+            (15, 11, 24),
+            (38, 19, 64),
+            (78, 38, 138),
+            (132, 62, 168),
+            (192, 86, 152),
+            (235, 148, 192),
         ]
 
         grid = []
@@ -182,7 +177,6 @@ def fetch_avatar_grid(size: int = 42):
             row = []
             for c in range(size):
                 raw = img.getpixel((c, r)) / 255.0
-                # گامای 1.45 کمک می‌کنه نواحی روشن صورت سایه بگیرن و جزئیات معلوم شه
                 lum = raw ** 1.45
                 pos = lum * (len(ramp) - 1)
                 idx = min(int(pos), len(ramp) - 2)
@@ -217,7 +211,7 @@ def gen_header():
                 x = start_x + c * cell_step
                 y = start_y + r * cell_step
                 color = f"rgb({red},{green},{blue})"
-                delay = round(((r + c) % 16) * 0.06, 2)
+                delay = round(((r + c) % 18) * 0.08, 2)
                 cells.append(
                     f'<rect x="{x:.1f}" y="{y:.1f}" width="{cell_size}" height="{cell_size}" rx="0.8" '
                     f'fill="{color}" class="pulse" style="animation-delay:{delay}s"/>'
@@ -237,7 +231,7 @@ def gen_header():
                 x = 34 + c * 21
                 y = 32 + r * 21
                 color = GRID_EMPTY if val == 0 else PALETTE[val]
-                delay = round((r + c) * 0.08, 2)
+                delay = round((r + c) * 0.1, 2)
                 cells.append(
                     f'<rect x="{x}" y="{y}" width="17" height="17" rx="4" fill="{color}" '
                     f'class="pulse" style="animation-delay:{delay}s"/>'
@@ -246,7 +240,7 @@ def gen_header():
     title = f"{DISPLAY_NAME} @{USERNAME}"
     typed = "".join(
         f'<tspan class="ch{" accent" if i > len(DISPLAY_NAME) else ""}" '
-        f'style="animation-delay:{i * 0.07:.2f}s">{esc(ch)}</tspan>'
+        f'style="animation-delay:{i * 0.09:.2f}s">{esc(ch)}</tspan>'
         for i, ch in enumerate(title)
     )
 
@@ -257,11 +251,15 @@ def gen_header():
         .accent {{ fill: #f778ba; }}
         .sub {{ fill: {TEXT_MUTED}; font-family: monospace; font-size: 11.5px; }}
         .badge {{ fill: #d2a8ff; font-family: monospace; font-size: 11.5px; }}
-        .pulse {{ animation: glow 3.6s ease-in-out infinite alternate; }}
-        .ch {{ opacity: 0; animation: type 0.01s forwards; }}
-        @keyframes type {{ to {{ opacity: 1; }} }}
+        .pulse {{ animation: glow 2.8s ease-in-out infinite alternate; }}
+        .ch {{ opacity: 0; animation: typeLoop 8s infinite; }}
+        @keyframes typeLoop {{
+          0%, 5% {{ opacity: 0; }}
+          10%, 78% {{ opacity: 1; }}
+          90%, 100% {{ opacity: 0; }}
+        }}
         @keyframes glow {{
-          0% {{ opacity: 0.85; }}
+          0% {{ opacity: 0.72; }}
           100% {{ opacity: 1; }}
         }}
       </style>
@@ -277,7 +275,7 @@ def gen_header():
     save_svg("01-header.svg", svg)
 
 
-# --- ۲. About: شبیه خروجی دستور git log ---
+# --- ۲. About: git log با انیمیشن چرخه‌ای ---
 def gen_about():
     commits = [
         ("a7c91f2", "HEAD -> main", "Focused on Python, Django, DRF, PostgreSQL & Docker"),
@@ -288,7 +286,7 @@ def gen_about():
     rows = []
     for i, (sha, ref, msg) in enumerate(commits):
         y = 58 + i * 28
-        delay = round(i * 0.25, 2)
+        delay = round(i * 0.35, 2)
         rows.append(f"""
         <g class="fade" style="animation-delay:{delay}s">
           <rect x="26" y="{y-11}" width="10" height="10" rx="2" fill="{PALETTE[min(i+1, 4)]}"/>
@@ -305,8 +303,12 @@ def gen_about():
         .sha {{ fill: #d2a8ff; font-family: monospace; font-size: 12.5px; }}
         .ref {{ fill: #a371f7; font-family: monospace; font-size: 11.5px; }}
         .msg {{ fill: {TEXT_MAIN}; font-family: monospace; font-size: 12.5px; }}
-        .fade {{ opacity: 0; animation: show 0.6s forwards; }}
-        @keyframes show {{ to {{ opacity: 1; }} }}
+        .fade {{ opacity: 0; animation: logLoop 9s ease-in-out infinite; }}
+        @keyframes logLoop {{
+          0%, 6% {{ opacity: 0; transform: translateX(-10px); }}
+          16%, 78% {{ opacity: 1; transform: translateX(0); }}
+          92%, 100% {{ opacity: 0; transform: translateX(0); }}
+        }}
       </style>
       <rect width="820" height="175" rx="14" fill="{BG}" stroke="{CARD_BORDER}"/>
       <text x="26" y="30" class="hdr">$ git log --oneline --decorate -n 4</text>
@@ -316,7 +318,7 @@ def gen_about():
     save_svg("02-about.svg", svg)
 
 
-# --- ۳. Stack: بلوک‌های تکنولوژی ---
+# --- ۳. Stack: کارت‌های موجی چرخه‌ای ---
 def gen_stack():
     tools = [
         "Python", "Django", "DRF", "PostgreSQL", "MySQL",
@@ -330,9 +332,9 @@ def gen_stack():
         x = 26 + c * 155
         y = 48 + r * 36
         border = PALETTE[(idx % 4) + 1]
-        delay = round(idx * 0.08, 2)
+        delay = round(idx * 0.12, 2)
         boxes.append(f"""
-        <g class="pop" style="animation-delay:{delay}s">
+        <g class="pop" style="animation-delay:{delay}s; transform-box: fill-box; transform-origin: center;">
           <rect x="{x}" y="{y}" width="142" height="26" rx="6" fill="#161b22" stroke="{border}" stroke-width="1.2"/>
           <rect x="{x+7}" y="{y+8}" width="10" height="10" rx="2" fill="{border}"/>
           <text x="{x+24}" y="{y+17}" class="lbl">{esc(tool)}</text>
@@ -344,8 +346,12 @@ def gen_stack():
       <style>
         .hdr {{ fill: #d2a8ff; font-family: monospace; font-size: 13px; font-weight: bold; }}
         .lbl {{ fill: {TEXT_MAIN}; font-family: monospace; font-size: 12px; }}
-        .pop {{ opacity: 0; animation: appear 0.5s forwards; }}
-        @keyframes appear {{ to {{ opacity: 1; }} }}
+        .pop {{ opacity: 0; animation: stackLoop 10s ease-in-out infinite; }}
+        @keyframes stackLoop {{
+          0%, 4% {{ opacity: 0; transform: scale(0.84); }}
+          12%, 78% {{ opacity: 1; transform: scale(1); }}
+          92%, 100% {{ opacity: 0; transform: scale(0.88); }}
+        }}
       </style>
       <rect width="820" height="168" rx="14" fill="{BG}" stroke="{CARD_BORDER}"/>
       <text x="26" y="29" class="hdr">// TECH STACK</text>
@@ -355,7 +361,7 @@ def gen_stack():
     save_svg("03-stack.svg", svg)
 
 
-# --- ۴. Stats: برج‌هایی از مربع ---
+# --- ۴. Stats: برج‌های آماری چرخه‌ای ---
 def gen_stats(stats):
     metrics = [
         ("Repos", stats["public_repos"], 5),
@@ -371,7 +377,7 @@ def gen_stats(stats):
         tower = []
         for b in range(blocks):
             by = 128 - b * 12
-            delay = round(b * 0.1 + idx * 0.15, 2)
+            delay = round(b * 0.14 + idx * 0.2, 2)
             tower.append(
                 f'<rect x="{base_x}" y="{by}" width="64" height="9" rx="2" '
                 f'fill="{PALETTE[min(color_idx, 4)]}" class="rise" style="animation-delay:{delay}s"/>'
@@ -388,8 +394,12 @@ def gen_stats(stats):
         .hdr {{ fill: #f778ba; font-family: monospace; font-size: 13px; font-weight: bold; }}
         .val {{ fill: {TEXT_MAIN}; font-family: monospace; font-size: 16px; font-weight: bold; }}
         .lbl {{ fill: {TEXT_MUTED}; font-family: monospace; font-size: 11.5px; }}
-        .rise {{ opacity: 0; animation: up 0.5s forwards; }}
-        @keyframes up {{ to {{ opacity: 1; }} }}
+        .rise {{ opacity: 0; animation: towerLoop 7.5s ease-in-out infinite; }}
+        @keyframes towerLoop {{
+          0%, 8% {{ opacity: 0; transform: translateY(10px); }}
+          20%, 76% {{ opacity: 1; transform: translateY(0); }}
+          90%, 100% {{ opacity: 0; transform: translateY(6px); }}
+        }}
       </style>
       <rect width="820" height="190" rx="14" fill="{BG}" stroke="{CARD_BORDER}"/>
       <text x="26" y="29" class="hdr">// GITHUB STATS (LIVE API)</text>
@@ -399,7 +409,7 @@ def gen_stats(stats):
     save_svg("04-stats.svg", svg)
 
 
-# --- ۵. Languages: دقیقاً ۱۰۰ مربع (هر مربع = ۱ درصد) ---
+# --- ۵. Languages: ۱۰۰ مربع موجی (بر اساس تعداد ریپازیتوری‌ها) ---
 def gen_languages(stats):
     langs = stats["languages"]
     grid_colors = []
@@ -429,7 +439,11 @@ def gen_languages(stats):
         r, c = divmod(i, 20)
         x = 26 + c * 14
         y = 52 + r * 14
-        squares.append(f'<rect x="{x}" y="{y}" width="11" height="11" rx="2" fill="{color}"/>')
+        delay = round(i * 0.03, 2)
+        squares.append(
+            f'<rect x="{x}" y="{y}" width="11" height="11" rx="2" fill="{color}" '
+            f'class="sq" style="animation-delay:{delay}s"/>'
+        )
 
     svg = f"""
     <svg width="820" height="145" viewBox="0 0 820 145" xmlns="http://www.w3.org/2000/svg">
@@ -437,9 +451,15 @@ def gen_languages(stats):
         .hdr {{ fill: #d2a8ff; font-family: monospace; font-size: 13px; font-weight: bold; }}
         .lbl {{ fill: {TEXT_MAIN}; font-family: monospace; font-size: 12.5px; }}
         .pct {{ fill: #f778ba; font-weight: bold; }}
+        .sq {{ opacity: 0.15; animation: langLoop 8s ease-in-out infinite; }}
+        @keyframes langLoop {{
+          0%, 6% {{ opacity: 0.12; }}
+          18%, 76% {{ opacity: 1; }}
+          92%, 100% {{ opacity: 0.12; }}
+        }}
       </style>
       <rect width="820" height="145" rx="14" fill="{BG}" stroke="{CARD_BORDER}"/>
-      <text x="26" y="29" class="hdr">// LANGUAGES (100 SQUARES = 100%)</text>
+      <text x="26" y="29" class="hdr">// LANGUAGES (BY REPO COUNT)</text>
       {''.join(squares)}
       {''.join(legend)}
     </svg>
@@ -467,7 +487,7 @@ def gen_streak(data):
             cells.append(
                 f'<rect x="{26 + week_no * 14.5:.1f}" y="{48 + weekday * 14}" width="11" height="11" rx="2" '
                 f'fill="{colors[day["contributionLevel"]]}" class="twinkle" '
-                f'style="animation-delay:{(week_no % 12) * 0.05:.2f}s"/>'
+                f'style="animation-delay:{(week_no % 16) * 0.08:.2f}s"/>'
             )
     summary = (
         f'{calendar["totalContributions"]} contributions  •  {data["totalCommitContributions"]} commits  •  '
@@ -479,8 +499,8 @@ def gen_streak(data):
       <style>
         .hdr {{ fill: #f778ba; font-family: monospace; font-size: 13px; font-weight: bold; }}
         .sub {{ fill: {TEXT_MUTED}; font-family: monospace; font-size: 11px; }}
-        .twinkle {{ animation: beat 3.5s infinite alternate; }}
-        @keyframes beat {{ 0% {{ opacity: 0.7; }} 100% {{ opacity: 1; }} }}
+        .twinkle {{ animation: beat 3.2s ease-in-out infinite alternate; }}
+        @keyframes beat {{ 0% {{ opacity: 0.45; }} 100% {{ opacity: 1; }} }}
       </style>
       <rect width="820" height="176" rx="14" fill="{BG}" stroke="{CARD_BORDER}"/>
       <text x="26" y="29" class="hdr">// CONSISTENCY &amp; STREAK</text>
@@ -516,9 +536,11 @@ def gen_projects():
             .name {{ fill: {TEXT_MAIN}; font-family: monospace; font-size: 14px; font-weight: bold; }}
             .desc {{ fill: {TEXT_MUTED}; font-family: monospace; font-size: 11.5px; }}
             .stack {{ fill: #f778ba; font-family: monospace; font-size: 11px; }}
+            .bar {{ animation: barGlow 2.6s ease-in-out infinite alternate; }}
+            @keyframes barGlow {{ 0% {{ opacity: 0.55; }} 100% {{ opacity: 1; }} }}
           </style>
           <rect x="0.5" y="0.5" width="403" height="71" rx="10" fill="{BG}" stroke="{CARD_BORDER}"/>
-          <rect width="6" height="72" rx="3" fill="{accent}"/>
+          <rect width="6" height="72" rx="3" fill="{accent}" class="bar" style="animation-delay:{i * 0.25:.2f}s"/>
           <text x="18" y="25" class="name">{esc(name)}</text>
           <text x="18" y="45" class="desc">{esc(desc)}</text>
           <text x="18" y="62" class="stack">{esc(stack)}</text>
@@ -549,9 +571,17 @@ def gen_links():
         """)
 
 
-# --- ۹. Footer: ترمینال Everything up-to-date ---
+# --- ۹. Footer: ترمینال + نوار پیشرفت مربعی چرخه‌ای ---
 def gen_footer():
     updated = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    bars = []
+    for i in range(14):
+        x = 225 + i * 14
+        delay = round(i * 0.12, 2)
+        bars.append(
+            f'<rect x="{x}" y="24" width="10" height="10" rx="2" fill="{PALETTE[(i % 4) + 1]}" '
+            f'class="prog" style="animation-delay:{delay}s"/>'
+        )
     svg = f"""
     <svg width="820" height="84" viewBox="0 0 820 84" xmlns="http://www.w3.org/2000/svg">
       <style>
@@ -559,10 +589,17 @@ def gen_footer():
         .ok {{ fill: #f778ba; font-family: monospace; font-size: 13px; font-weight: bold; }}
         .ts {{ fill: {TEXT_MUTED}; font-family: monospace; font-size: 11px; }}
         .cur {{ animation: blink 1s step-end infinite; }}
+        .prog {{ opacity: 0.15; animation: progLoop 6s ease-in-out infinite; }}
         @keyframes blink {{ 50% {{ opacity: 0; }} }}
+        @keyframes progLoop {{
+          0%, 10% {{ opacity: 0.15; }}
+          22%, 75% {{ opacity: 1; }}
+          90%, 100% {{ opacity: 0.15; }}
+        }}
       </style>
       <rect width="820" height="84" rx="14" fill="{BG}" stroke="{CARD_BORDER}"/>
       <text x="26" y="34" class="cmd">$ git push origin main</text>
+      {''.join(bars)}
       <text x="26" y="58" class="ok">Everything up-to-date</text>
       <rect x="200" y="47" width="8" height="14" fill="#d2a8ff" class="cur"/>
       <text x="794" y="58" text-anchor="end" class="ts">Auto-updated: {esc(updated)}</text>
