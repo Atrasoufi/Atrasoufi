@@ -4,6 +4,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 import requests
+import xml.etree.ElementTree as ET
 
 # --- تنظیمات اصلی پروفایل ---
 USERNAME = "Atrasoufi"
@@ -146,11 +147,14 @@ def compute_streaks(days):
 
 def save_svg(filename: str, content: str):
     path = ASSETS_DIR / filename
-    path.write_text(content.strip() + "\n", encoding="utf-8")
+    cleaned = content.strip()
+    ET.fromstring(cleaned)  # اگر XML خراب باشد، همین‌جا خطا می‌دهد
+    path.write_text(cleaned + "\n", encoding="utf-8")
     print(f"[OK] Generated {path}")
 
 
 # --- ۱. Header: گرید پیکسلی + نام + شعار ---
+# --- ۱. Header: گرید پیکسلی + انیمیشن تایپ نام + شعار ---
 def gen_header():
     cells = []
     pattern = [
@@ -173,6 +177,13 @@ def gen_header():
                 f'class="pulse" style="animation-delay:{delay}s"/>'
             )
 
+    title = f"{DISPLAY_NAME} @{USERNAME}"
+    typed = "".join(
+        f'<tspan class="ch{" accent" if i > len(DISPLAY_NAME) else ""}" '
+        f'style="animation-delay:{i * 0.07:.2f}s">{esc(ch)}</tspan>'
+        for i, ch in enumerate(title)
+    )
+
     svg = f"""
     <svg width="820" height="150" viewBox="0 0 820 150" xmlns="http://www.w3.org/2000/svg">
       <style>
@@ -181,6 +192,8 @@ def gen_header():
         .sub {{ fill: {TEXT_MUTED}; font-family: monospace; font-size: 13.5px; }}
         .badge {{ fill: #d2a8ff; font-family: monospace; font-size: 11px; }}
         .pulse {{ animation: glow 2.4s ease-in-out infinite alternate; }}
+        .ch {{ opacity: 0; animation: type 0.01s forwards; }}
+        @keyframes type {{ to {{ opacity: 1; }} }}
         @keyframes glow {{
           0% {{ opacity: 0.35; }}
           100% {{ opacity: 1; }}
@@ -188,7 +201,7 @@ def gen_header():
       </style>
       <rect width="820" height="150" rx="14" fill="{BG}" stroke="{CARD_BORDER}"/>
       {''.join(cells)}
-      <text x="155" y="64" class="title">{esc(DISPLAY_NAME)} <tspan class="accent">@{esc(USERNAME)}</tspan></text>
+      <text x="155" y="64" class="title" xml:space="preserve">{typed}</text>
       <text x="155" y="92" class="sub">{esc(TAGLINE)}</text>
       <rect x="155" y="106" width="272" height="22" rx="6" fill="#1f1630" stroke="#6e40c9"/>
       <text x="167" y="121" class="badge">● Open to Backend Roles &amp; Internships</text>
