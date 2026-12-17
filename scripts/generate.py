@@ -156,7 +156,7 @@ def save_svg(filename: str, content: str):
     print(f"[OK] Generated {path}")
 
 
-# --- ۱. Header: آواتار ۴۲×۴۲ Duotone + Scanline نئونی + اکلیل‌های چشمک‌زن ---
+# --- ۱. Header: آواتار ۴۲×۴۲ Duotone + Scanline نئونی + اکلیل‌های پرنور ---
 def fetch_avatar_grid(size: int = 42):
     try:
         resp = requests.get(f"https://github.com/{USERNAME}.png?size=400", timeout=15)
@@ -239,17 +239,27 @@ def gen_header():
                     f'class="pulse" style="animation-delay:{delay}s"/>'
                 )
 
-    # اکلیل‌های ستاره‌ای چشمک‌زن اطراف اسم و کادر آواتار
+    # اکلیل‌های پرنور و بیشتر (با هاله نور + هسته سفید درخشان)
     sparkles_data = [
-        (760, 42, 7, "#f778ba", 0.0),
-        (788, 74, 5, "#d2a8ff", 0.6),
-        (735, 118, 6, "#a371f7", 1.2),
-        (690, 46, 4.5, "#ffffff", 1.8),
-        (560, 152, 5.5, "#f778ba", 0.9),
-        (210, 40, 4.5, "#d2a8ff", 1.5),
-        (196, 178, 5, "#f778ba", 0.3),
-        (48, 30, 4, "#ffffff", 2.1),
-        (170, 52, 4.5, "#ffd6eb", 1.1),
+        # (x, y, size, color, delay)
+        (762, 38, 12, "#ffffff", 0.0),
+        (790, 68, 8,  "#f778ba", 0.4),
+        (742, 108, 10, "#d2a8ff", 0.9),
+        (700, 42, 7,  "#ffd6eb", 1.3),
+        (652, 148, 9, "#f778ba", 0.6),
+        (595, 36, 8,  "#a371f7", 1.7),
+        (542, 158, 11, "#ffffff", 0.2),
+        (485, 42, 6,  "#f778ba", 1.1),
+        (430, 168, 8, "#d2a8ff", 1.5),
+        (360, 38, 7,  "#ffd6eb", 0.8),
+        (295, 174, 6, "#a371f7", 1.9),
+        (218, 34, 9,  "#f778ba", 0.3),
+        (206, 176, 8, "#ffffff", 1.2),
+        (42, 28, 7,   "#ffd6eb", 0.5),
+        (178, 46, 9,  "#f778ba", 1.4),
+        (174, 168, 7, "#d2a8ff", 0.7),
+        (778, 152, 9, "#ffd6eb", 1.6),
+        (625, 92, 6,  "#ffffff", 2.0),
     ]
     sparkles = []
     for sx, sy, s, color, delay in sparkles_data:
@@ -259,8 +269,11 @@ def gen_header():
             f"Q {sx},{sy} {sx},{sy - s} Z"
         )
         sparkles.append(
-            f'<path d="{path}" fill="{color}" class="sparkle" '
-            f'style="animation-delay:{delay}s; transform-box: fill-box; transform-origin: center;"/>'
+            f'<g class="sparkle" style="animation-delay:{delay}s">'
+            f'<circle cx="{sx}" cy="{sy}" r="{s * 0.85:.1f}" fill="{color}" opacity="0.28"/>'
+            f'<path d="{path}" fill="{color}"/>'
+            f'<circle cx="{sx}" cy="{sy}" r="{max(1.5, s * 0.22):.1f}" fill="#ffffff"/>'
+            f'</g>'
         )
 
     title = f"{DISPLAY_NAME} @{USERNAME}"
@@ -290,7 +303,7 @@ def gen_header():
         .pulse {{ animation: glow 2.8s ease-in-out infinite alternate; }}
         .ch {{ opacity: 0; animation: typeLoop 8s infinite; }}
         .scan {{ animation: scanMove 4.2s linear infinite; }}
-        .sparkle {{ opacity: 0; animation: twinkleStar 2.6s ease-in-out infinite; }}
+        .sparkle {{ animation: twinkleStar 2.4s ease-in-out infinite; }}
         @keyframes typeLoop {{
           0%, 5% {{ opacity: 0; }}
           10%, 78% {{ opacity: 1; }}
@@ -305,8 +318,8 @@ def gen_header():
           100% {{ transform: translateY(190px); }}
         }}
         @keyframes twinkleStar {{
-          0%, 100% {{ opacity: 0; transform: scale(0.3) rotate(0deg); }}
-          50% {{ opacity: 1; transform: scale(1.15) rotate(25deg); }}
+          0%, 100% {{ opacity: 0.25; }}
+          50% {{ opacity: 1; }}
         }}
       </style>
       <rect width="820" height="210" rx="14" fill="{BG}" stroke="{CARD_BORDER}"/>
