@@ -28,7 +28,7 @@
           <rect x="26" y="103" width="10" height="10" rx="2" fill="#d2a8ff"/>
           <text x="46" y="114" class="sha">91f0c3a</text>
           <text x="112" y="114" class="ref">(feature/sql)</text>
-          <text x="235" y="114" class="msg">Optimizing queries with EXPLAIN & Django Debug Toolbar</text>
+          <text x="235" y="114" class="msg">Optimizing queries with EXPLAIN &amp; Django Debug Toolbar</text>
         </g>
         
         <g class="fade" style="animation-delay:0.75s">
