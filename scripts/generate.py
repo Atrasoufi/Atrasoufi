@@ -99,6 +99,8 @@ query($login: String!) {
   user(login: $login) {
     contributionsCollection {
       totalCommitContributions
+      totalPullRequestContributions
+      totalIssueContributions
       contributionCalendar {
         totalContributions
         weeks { contributionDays { date contributionCount contributionLevel } }
@@ -154,7 +156,7 @@ def save_svg(filename: str, content: str):
     print(f"[OK] Generated {path}")
 
 
-# --- ۱. Header: آواتار واقعی ۴۲×۴۲ Duotone + انیمیشن تایپ چرخه‌ای ---
+# --- ۱. Header: آواتار ۴۲×۴۲ Duotone + Scanline نئونی + اکلیل‌های چشمک‌زن ---
 def fetch_avatar_grid(size: int = 42):
     try:
         resp = requests.get(f"https://github.com/{USERNAME}.png?size=400", timeout=15)
@@ -237,6 +239,30 @@ def gen_header():
                     f'class="pulse" style="animation-delay:{delay}s"/>'
                 )
 
+    # اکلیل‌های ستاره‌ای چشمک‌زن اطراف اسم و کادر آواتار
+    sparkles_data = [
+        (760, 42, 7, "#f778ba", 0.0),
+        (788, 74, 5, "#d2a8ff", 0.6),
+        (735, 118, 6, "#a371f7", 1.2),
+        (690, 46, 4.5, "#ffffff", 1.8),
+        (560, 152, 5.5, "#f778ba", 0.9),
+        (210, 40, 4.5, "#d2a8ff", 1.5),
+        (196, 178, 5, "#f778ba", 0.3),
+        (48, 30, 4, "#ffffff", 2.1),
+        (170, 52, 4.5, "#ffd6eb", 1.1),
+    ]
+    sparkles = []
+    for sx, sy, s, color, delay in sparkles_data:
+        path = (
+            f"M {sx},{sy - s} Q {sx},{sy} {sx + s},{sy} "
+            f"Q {sx},{sy} {sx},{sy + s} Q {sx},{sy} {sx - s},{sy} "
+            f"Q {sx},{sy} {sx},{sy - s} Z"
+        )
+        sparkles.append(
+            f'<path d="{path}" fill="{color}" class="sparkle" '
+            f'style="animation-delay:{delay}s; transform-box: fill-box; transform-origin: center;"/>'
+        )
+
     title = f"{DISPLAY_NAME} @{USERNAME}"
     typed = "".join(
         f'<tspan class="ch{" accent" if i > len(DISPLAY_NAME) else ""}" '
@@ -246,6 +272,16 @@ def gen_header():
 
     svg = f"""
     <svg width="820" height="210" viewBox="0 0 820 210" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <clipPath id="avatarClip">
+          <rect x="20" y="18" width="174" height="174" rx="10"/>
+        </clipPath>
+        <linearGradient id="scanGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#f778ba" stop-opacity="0"/>
+          <stop offset="50%" stop-color="#f778ba" stop-opacity="0.45"/>
+          <stop offset="100%" stop-color="#a371f7" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
       <style>
         .title {{ fill: {TEXT_MAIN}; font-family: 'Segoe UI', monospace, sans-serif; font-size: 38px; font-weight: 800; }}
         .accent {{ fill: #f778ba; }}
@@ -253,6 +289,8 @@ def gen_header():
         .badge {{ fill: #d2a8ff; font-family: monospace; font-size: 11.5px; }}
         .pulse {{ animation: glow 2.8s ease-in-out infinite alternate; }}
         .ch {{ opacity: 0; animation: typeLoop 8s infinite; }}
+        .scan {{ animation: scanMove 4.2s linear infinite; }}
+        .sparkle {{ opacity: 0; animation: twinkleStar 2.6s ease-in-out infinite; }}
         @keyframes typeLoop {{
           0%, 5% {{ opacity: 0; }}
           10%, 78% {{ opacity: 1; }}
@@ -262,10 +300,22 @@ def gen_header():
           0% {{ opacity: 0.72; }}
           100% {{ opacity: 1; }}
         }}
+        @keyframes scanMove {{
+          0% {{ transform: translateY(-20px); }}
+          100% {{ transform: translateY(190px); }}
+        }}
+        @keyframes twinkleStar {{
+          0%, 100% {{ opacity: 0; transform: scale(0.3) rotate(0deg); }}
+          50% {{ opacity: 1; transform: scale(1.15) rotate(25deg); }}
+        }}
       </style>
       <rect width="820" height="210" rx="14" fill="{BG}" stroke="{CARD_BORDER}"/>
       <rect x="20" y="18" width="174" height="174" rx="10" fill="#130e1e" stroke="#3b1d5e"/>
-      {''.join(cells)}
+      <g clip-path="url(#avatarClip)">
+        {''.join(cells)}
+        <rect x="20" y="18" width="174" height="22" fill="url(#scanGrad)" class="scan"/>
+      </g>
+      {''.join(sparkles)}
       <text x="220" y="88" class="title" xml:space="preserve">{typed}</text>
       <text x="220" y="122" class="sub">{esc(TAGLINE)}</text>
       <rect x="220" y="142" width="290" height="26" rx="6" fill="#1f1630" stroke="#6e40c9"/>
@@ -275,7 +325,7 @@ def gen_header():
     save_svg("01-header.svg", svg)
 
 
-# --- ۲. About: git log با انیمیشن چرخه‌ای ---
+# --- ۲. About: خط گراف عمودی متحرک (git log --graph) ---
 def gen_about():
     commits = [
         ("a7c91f2", "HEAD -> main", "Focused on Python, Django, DRF, PostgreSQL & Docker"),
@@ -303,7 +353,19 @@ def gen_about():
         .sha {{ fill: #d2a8ff; font-family: monospace; font-size: 12.5px; }}
         .ref {{ fill: #a371f7; font-family: monospace; font-size: 11.5px; }}
         .msg {{ fill: {TEXT_MAIN}; font-family: monospace; font-size: 12.5px; }}
+        .branch {{
+          stroke: #6e40c9;
+          stroke-width: 2;
+          stroke-dasharray: 100;
+          stroke-dashoffset: 100;
+          animation: drawLine 9s ease-in-out infinite;
+        }}
         .fade {{ opacity: 0; animation: logLoop 9s ease-in-out infinite; }}
+        @keyframes drawLine {{
+          0%, 4% {{ stroke-dashoffset: 100; opacity: 0.3; }}
+          28%, 78% {{ stroke-dashoffset: 0; opacity: 1; }}
+          92%, 100% {{ stroke-dashoffset: 100; opacity: 0.3; }}
+        }}
         @keyframes logLoop {{
           0%, 6% {{ opacity: 0; transform: translateX(-10px); }}
           16%, 78% {{ opacity: 1; transform: translateX(0); }}
@@ -311,7 +373,8 @@ def gen_about():
         }}
       </style>
       <rect width="820" height="175" rx="14" fill="{BG}" stroke="{CARD_BORDER}"/>
-      <text x="26" y="30" class="hdr">$ git log --oneline --decorate -n 4</text>
+      <text x="26" y="30" class="hdr">$ git log --graph --oneline --decorate -n 4</text>
+      <line x1="31" y1="52" x2="31" y2="140" class="branch"/>
       {''.join(rows)}
     </svg>
     """
@@ -361,23 +424,29 @@ def gen_stack():
     save_svg("03-stack.svg", svg)
 
 
-# --- ۴. Stats: برج‌های آماری چرخه‌ای ---
-def gen_stats(stats):
+# --- ۴. Stats: برج‌های آماری ۶ ستونی زنده (شامل PRها و Issueها) ---
+def gen_stats(stats, contributions=None):
+    commits = contributions["totalCommitContributions"] if contributions else 0
+    prs = contributions.get("totalPullRequestContributions", 0) if contributions else 0
+    issues = contributions.get("totalIssueContributions", 0) if contributions else 0
+
     metrics = [
-        ("Repos", stats["public_repos"], 5),
-        ("Stars", stats["stars"], 4),
-        ("Forks", stats["forks"], 3),
-        ("Followers", stats["followers"], 4),
+        ("Commits", commits, 4),
+        ("PRs", prs, 3),
+        ("Issues", issues, 2),
+        ("Repos", stats["public_repos"], 4),
+        ("Stars", stats["stars"], 3),
+        ("Followers", stats["followers"], 2),
     ]
     max_val = max([m[1] for m in metrics] + [1])
     items = []
     for idx, (label, val, color_idx) in enumerate(metrics):
-        base_x = 80 + idx * 185
+        base_x = 46 + idx * 124
         blocks = max(1, min(8, round((val / max_val) * 8)))
         tower = []
         for b in range(blocks):
             by = 128 - b * 12
-            delay = round(b * 0.14 + idx * 0.2, 2)
+            delay = round(b * 0.14 + idx * 0.15, 2)
             tower.append(
                 f'<rect x="{base_x}" y="{by}" width="64" height="9" rx="2" '
                 f'fill="{PALETTE[min(color_idx, 4)]}" class="rise" style="animation-delay:{delay}s"/>'
@@ -615,7 +684,7 @@ def main():
     gen_about()
     gen_stack()
     if stats:
-        gen_stats(stats)
+        gen_stats(stats, contributions)
         gen_languages(stats)
     if contributions:
         gen_streak(contributions)

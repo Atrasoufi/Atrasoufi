@@ -4,7 +4,19 @@
         .sha { fill: #d2a8ff; font-family: monospace; font-size: 12.5px; }
         .ref { fill: #a371f7; font-family: monospace; font-size: 11.5px; }
         .msg { fill: #e6edf3; font-family: monospace; font-size: 12.5px; }
+        .branch {
+          stroke: #6e40c9;
+          stroke-width: 2;
+          stroke-dasharray: 100;
+          stroke-dashoffset: 100;
+          animation: drawLine 9s ease-in-out infinite;
+        }
         .fade { opacity: 0; animation: logLoop 9s ease-in-out infinite; }
+        @keyframes drawLine {
+          0%, 4% { stroke-dashoffset: 100; opacity: 0.3; }
+          28%, 78% { stroke-dashoffset: 0; opacity: 1; }
+          92%, 100% { stroke-dashoffset: 100; opacity: 0.3; }
+        }
         @keyframes logLoop {
           0%, 6% { opacity: 0; transform: translateX(-10px); }
           16%, 78% { opacity: 1; transform: translateX(0); }
@@ -12,7 +24,8 @@
         }
       </style>
       <rect width="820" height="175" rx="14" fill="#0d1117" stroke="#30363d"/>
-      <text x="26" y="30" class="hdr">$ git log --oneline --decorate -n 4</text>
+      <text x="26" y="30" class="hdr">$ git log --graph --oneline --decorate -n 4</text>
+      <line x1="31" y1="52" x2="31" y2="140" class="branch"/>
       
         <g class="fade" style="animation-delay:0.0s">
           <rect x="26" y="47" width="10" height="10" rx="2" fill="#6e40c9"/>
