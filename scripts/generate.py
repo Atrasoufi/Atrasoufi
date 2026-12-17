@@ -1,12 +1,12 @@
 import html
 import os
 import sys
+import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
+from io import BytesIO
 from pathlib import Path
 import requests
-import xml.etree.ElementTree as ET
-from io import BytesIO
-from PIL import Image
+from PIL import Image, ImageFilter
 
 # --- تنظیمات اصلی پروفایل ---
 USERNAME = "Atrasoufi"
@@ -155,27 +155,59 @@ def save_svg(filename: str, content: str):
     print(f"[OK] Generated {path}")
 
 
-# --- ۱. Header: گرید پیکسلی + نام + شعار ---
-def fetch_avatar_grid(size: int = 14):
-    """دانلود عکس پروفایل گیت‌هاب و تبدیل آن به ماتریس پیکسلی size×size."""
+# --- ۱. Header: آواتار واقعی ۴۲×۴۲ Duotone نئونی + تایپ نام + شعار ---
+def fetch_avatar_grid(size: int = 42):
+    """نسخه ۴۲×۴۲ با تیز کردن جزئیات چهره و حفظ سایه‌ها (بدون سوختن صورت)."""
     try:
-        resp = requests.get(f"https://github.com/{USERNAME}.png?size=200", timeout=15)
+        resp = requests.get(f"https://github.com/{USERNAME}.png?size=400", timeout=15)
         resp.raise_for_status()
-        img = Image.open(BytesIO(resp.content)).convert("RGB")
+        img = Image.open(BytesIO(resp.content)).convert("L")
+
+        # تیز کردن ملایم قبل از کوچک کردن تا چشم و ابرو واضح‌تر بشن
+        img = img.filter(ImageFilter.UnsharpMask(radius=2, percent=140, threshold=3))
         img = img.resize((size, size), Image.Resampling.LANCZOS)
-        return [[img.getpixel((c, r)) for c in range(size)] for r in range(size)]
+
+        # پالت بنفش-صورتی با طیف میانی بازتر تا صورت یکدست صورتی نشه
+        ramp = [
+            (15, 11, 24),    # پس‌زمینه تیره
+            (38, 19, 64),    # بنفش عمیق (سایه چشم و مو)
+            (78, 38, 138),   # بنفش اصلی
+            (132, 62, 168),  # بنفش-ارغوانی
+            (192, 86, 152),  # صورتی ملایم
+            (235, 148, 192), # هایلایت کنترل‌شده (کلاه و نور صورت)
+        ]
+
+        grid = []
+        for r in range(size):
+            row = []
+            for c in range(size):
+                raw = img.getpixel((c, r)) / 255.0
+                # گامای 1.45 کمک می‌کنه نواحی روشن صورت سایه بگیرن و جزئیات معلوم شه
+                lum = raw ** 1.45
+                pos = lum * (len(ramp) - 1)
+                idx = min(int(pos), len(ramp) - 2)
+                frac = pos - idx
+                r1, g1, b1 = ramp[idx]
+                r2, g2, b2 = ramp[idx + 1]
+                rgb = (
+                    int(r1 + (r2 - r1) * frac),
+                    int(g1 + (g2 - g1) * frac),
+                    int(b1 + (b2 - b1) * frac),
+                )
+                row.append(rgb)
+            grid.append(row)
+        return grid
     except Exception as exc:
         print(f"[WARN] Avatar fetch failed, using fallback pattern: {exc}")
         return None
 
 
-# --- ۱. Header: آواتار واقعی پیکسلی + انیمیشن تایپ نام + شعار ---
 def gen_header():
     cells = []
-    size = 14
-    cell_step = 8.0
-    cell_size = 7.0
-    start_x, start_y = 24, 19
+    size = 42
+    cell_step = 4.0
+    cell_size = 3.5
+    start_x, start_y = 23, 21
 
     grid = fetch_avatar_grid(size)
     if grid:
@@ -185,13 +217,12 @@ def gen_header():
                 x = start_x + c * cell_step
                 y = start_y + r * cell_step
                 color = f"rgb({red},{green},{blue})"
-                delay = round((r + c) * 0.04, 2)
+                delay = round(((r + c) % 16) * 0.06, 2)
                 cells.append(
-                    f'<rect x="{x:.1f}" y="{y:.1f}" width="{cell_size}" height="{cell_size}" rx="1.6" '
+                    f'<rect x="{x:.1f}" y="{y:.1f}" width="{cell_size}" height="{cell_size}" rx="0.8" '
                     f'fill="{color}" class="pulse" style="animation-delay:{delay}s"/>'
                 )
     else:
-        # fallback همون ماتریس قبلی اگه اینترنت/گیت‌هاب در دسترس نبود
         pattern = [
             [0, 1, 2, 3, 2, 1, 0],
             [1, 3, 4, 4, 4, 3, 1],
@@ -203,12 +234,12 @@ def gen_header():
         ]
         for r, row in enumerate(pattern):
             for c, val in enumerate(row):
-                x = 28 + c * 15
-                y = 22 + r * 15
+                x = 34 + c * 21
+                y = 32 + r * 21
                 color = GRID_EMPTY if val == 0 else PALETTE[val]
                 delay = round((r + c) * 0.08, 2)
                 cells.append(
-                    f'<rect x="{x}" y="{y}" width="12" height="12" rx="3" fill="{color}" '
+                    f'<rect x="{x}" y="{y}" width="17" height="17" rx="4" fill="{color}" '
                     f'class="pulse" style="animation-delay:{delay}s"/>'
                 )
 
@@ -220,29 +251,31 @@ def gen_header():
     )
 
     svg = f"""
-    <svg width="820" height="150" viewBox="0 0 820 150" xmlns="http://www.w3.org/2000/svg">
+    <svg width="820" height="210" viewBox="0 0 820 210" xmlns="http://www.w3.org/2000/svg">
       <style>
-        .title {{ fill: {TEXT_MAIN}; font-family: 'Segoe UI', monospace, sans-serif; font-size: 32px; font-weight: 800; }}
+        .title {{ fill: {TEXT_MAIN}; font-family: 'Segoe UI', monospace, sans-serif; font-size: 38px; font-weight: 800; }}
         .accent {{ fill: #f778ba; }}
-        .sub {{ fill: {TEXT_MUTED}; font-family: monospace; font-size: 13.5px; }}
-        .badge {{ fill: #d2a8ff; font-family: monospace; font-size: 11px; }}
-        .pulse {{ animation: glow 3.2s ease-in-out infinite alternate; }}
+        .sub {{ fill: {TEXT_MUTED}; font-family: monospace; font-size: 11.5px; }}
+        .badge {{ fill: #d2a8ff; font-family: monospace; font-size: 11.5px; }}
+        .pulse {{ animation: glow 3.6s ease-in-out infinite alternate; }}
         .ch {{ opacity: 0; animation: type 0.01s forwards; }}
         @keyframes type {{ to {{ opacity: 1; }} }}
         @keyframes glow {{
-          0% {{ opacity: 0.78; }}
+          0% {{ opacity: 0.85; }}
           100% {{ opacity: 1; }}
         }}
       </style>
-      <rect width="820" height="150" rx="14" fill="{BG}" stroke="{CARD_BORDER}"/>
+      <rect width="820" height="210" rx="14" fill="{BG}" stroke="{CARD_BORDER}"/>
+      <rect x="20" y="18" width="174" height="174" rx="10" fill="#130e1e" stroke="#3b1d5e"/>
       {''.join(cells)}
-      <text x="155" y="64" class="title" xml:space="preserve">{typed}</text>
-      <text x="155" y="92" class="sub">{esc(TAGLINE)}</text>
-      <rect x="155" y="106" width="272" height="22" rx="6" fill="#1f1630" stroke="#6e40c9"/>
-      <text x="167" y="121" class="badge">● Open to Backend Roles &amp; Internships</text>
+      <text x="220" y="88" class="title" xml:space="preserve">{typed}</text>
+      <text x="220" y="122" class="sub">{esc(TAGLINE)}</text>
+      <rect x="220" y="142" width="290" height="26" rx="6" fill="#1f1630" stroke="#6e40c9"/>
+      <text x="234" y="159" class="badge">● Open to Backend Roles &amp; Internships</text>
     </svg>
     """
     save_svg("01-header.svg", svg)
+
 
 # --- ۲. About: شبیه خروجی دستور git log ---
 def gen_about():
@@ -514,6 +547,7 @@ def gen_links():
           <text x="{width / 2}" y="23" text-anchor="middle" fill="{TEXT_MAIN}" font-family="monospace" font-size="12.5" font-weight="bold">{esc(label)}</text>
         </svg>
         """)
+
 
 # --- ۹. Footer: ترمینال Everything up-to-date ---
 def gen_footer():
