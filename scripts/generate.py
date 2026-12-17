@@ -7,8 +7,11 @@ import requests
 
 # --- تنظیمات اصلی پروفایل ---
 USERNAME = "Atrasoufi"
-DISPLAY_NAME = "Zeynab (Atra)"
+DISPLAY_NAME = "Atra"
 TAGLINE = "Python & Django Backend Developer  •  Building • Debugging • Learning • Repeating"
+LINKEDIN_URL = "https://www.linkedin.com/in/zeinab-soufi-neyestani-8a1842299/"
+TELEGRAM_URL = "https://t.me/BugCoffeeWithAtra"
+EMAIL = "z.soofi.n@gmail.com"
 ASSETS_DIR = Path("assets")
 ASSETS_DIR.mkdir(exist_ok=True)
 
@@ -409,64 +412,61 @@ def gen_streak(data):
     save_svg("06-streak.svg", svg)
 
 
-# --- ۷. Projects: ۴ کارت پروژه شاخص ---
+# --- ۷. Projects: عنوان + ۴ کارت جدا (قابل کلیک در README) ---
+PROJECTS = [
+    ("ecommerce-drf-api", "Django • DRF • SimpleJWT • PostgreSQL", "Project Lead & Backend Architecture"),
+    ("github-activity-visualizer", "Django • DRF • Docker • Ruff", "Fresh/Stale Caching & 31 Passing Tests"),
+    ("hangman-python", "Python CLI", "Modular Game with ASCII Stages"),
+    ("zeinab-portfolio", "Web Portfolio", "Personal Developer Showcase"),
+]
+
+
 def gen_projects():
-    projects = [
-        ("ecommerce-drf-api", "Django • DRF • SimpleJWT • PostgreSQL", "Project Lead & Backend Architecture"),
-        ("github-activity-visualizer", "Django • DRF • Docker • Ruff", "Fresh/Stale Caching & 31 Passing Tests"),
-        ("hangman-python", "Python CLI", "Modular Game with ASCII Stages"),
-        ("zeinab-portfolio", "Web Portfolio", "Personal Developer Showcase"),
-    ]
-    cards = []
-    for i, (name, stack, desc) in enumerate(projects):
-        r, c = divmod(i, 2)
-        x = 26 + c * 392
-        y = 48 + r * 72
+    save_svg("07-projects.svg", f"""
+    <svg width="820" height="44" viewBox="0 0 820 44" xmlns="http://www.w3.org/2000/svg">
+      <rect width="820" height="44" rx="14" fill="{BG}" stroke="{CARD_BORDER}"/>
+      <text x="26" y="27" fill="#d2a8ff" font-family="monospace" font-size="13" font-weight="bold">// FEATURED REPOSITORIES</text>
+    </svg>
+    """)
+    for i, (name, stack, desc) in enumerate(PROJECTS):
         accent = PALETTE[i + 1]
-        cards.append(f"""
-        <rect x="{x}" y="{y}" width="376" height="60" rx="10" fill="#161b22" stroke="{CARD_BORDER}"/>
-        <rect x="{x}" y="{y}" width="6" height="60" rx="3" fill="{accent}"/>
-        <text x="{x+18}" y="{y+23}" class="name">{esc(name)}</text>
-        <text x="{x+18}" y="{y+40}" class="desc">{esc(desc)}</text>
-        <text x="{x+18}" y="{y+53}" class="stack">{esc(stack)}</text>
+        save_svg(f"07-project-{name}.svg", f"""
+        <svg width="404" height="72" viewBox="0 0 404 72" xmlns="http://www.w3.org/2000/svg">
+          <style>
+            .name {{ fill: {TEXT_MAIN}; font-family: monospace; font-size: 14px; font-weight: bold; }}
+            .desc {{ fill: {TEXT_MUTED}; font-family: monospace; font-size: 11.5px; }}
+            .stack {{ fill: #f778ba; font-family: monospace; font-size: 11px; }}
+          </style>
+          <rect x="0.5" y="0.5" width="403" height="71" rx="10" fill="{BG}" stroke="{CARD_BORDER}"/>
+          <rect width="6" height="72" rx="3" fill="{accent}"/>
+          <text x="18" y="25" class="name">{esc(name)}</text>
+          <text x="18" y="45" class="desc">{esc(desc)}</text>
+          <text x="18" y="62" class="stack">{esc(stack)}</text>
+        </svg>
         """)
 
-    svg = f"""
-    <svg width="820" height="196" viewBox="0 0 820 196" xmlns="http://www.w3.org/2000/svg">
-      <style>
-        .hdr {{ fill: #d2a8ff; font-family: monospace; font-size: 13px; font-weight: bold; }}
-        .name {{ fill: {TEXT_MAIN}; font-family: monospace; font-size: 13.5px; font-weight: bold; }}
-        .desc {{ fill: {TEXT_MUTED}; font-family: monospace; font-size: 11px; }}
-        .stack {{ fill: #f778ba; font-family: monospace; font-size: 10.5px; }}
-      </style>
-      <rect width="820" height="196" rx="14" fill="{BG}" stroke="{CARD_BORDER}"/>
-      <text x="26" y="29" class="hdr">// FEATURED REPOSITORIES</text>
-      {''.join(cards)}
-    </svg>
-    """
-    save_svg("07-projects.svg", svg)
+
+# --- ۸. Links: هر دکمه یک فایل جدا (قابل کلیک در README) ---
+def link_buttons():
+    buttons = [
+        ("github", "GitHub · @Atrasoufi", f"https://github.com/{USERNAME}", "#a371f7"),
+        ("telegram", "Telegram · @BugCoffeeWithAtra", TELEGRAM_URL, "#f778ba"),
+        ("linkedin", "LinkedIn · Connect", LINKEDIN_URL, "#6e40c9"),
+    ]
+    if EMAIL:
+        buttons.append(("email", "Email · Say Hi", f"mailto:{EMAIL}", "#d2a8ff"))
+    return buttons
 
 
-# --- ۸. Links: نوار ارتباطی ---
 def gen_links():
-    svg = f"""
-    <svg width="820" height="72" viewBox="0 0 820 72" xmlns="http://www.w3.org/2000/svg">
-      <style>
-        .lbl {{ fill: {TEXT_MAIN}; font-family: monospace; font-size: 12.5px; font-weight: bold; }}
-      </style>
-      <rect width="820" height="72" rx="14" fill="{BG}" stroke="{CARD_BORDER}"/>
-      <rect x="26" y="18" width="175" height="36" rx="8" fill="#1f1630" stroke="#a371f7"/>
-      <text x="113" y="40" text-anchor="middle" class="lbl">GitHub · @Atrasoufi</text>
-      <rect x="220" y="18" width="225" height="36" rx="8" fill="#2b1426" stroke="#f778ba"/>
-      <text x="332" y="40" text-anchor="middle" class="lbl">IG/TG · @BugCoffeeWithAtra</text>
-      <rect x="464" y="18" width="160" height="36" rx="8" fill="#161b22" stroke="#6e40c9"/>
-      <text x="544" y="40" text-anchor="middle" class="lbl">LinkedIn · Connect</text>
-      <rect x="643" y="18" width="150" height="36" rx="8" fill="#161b22" stroke="#d2a8ff"/>
-      <text x="718" y="40" text-anchor="middle" class="lbl">Email · Say Hi</text>
-    </svg>
-    """
-    save_svg("08-links.svg", svg)
-
+    for key, label, _url, border in link_buttons():
+        width = len(label) * 8 + 32
+        save_svg(f"08-link-{key}.svg", f"""
+        <svg width="{width}" height="36" viewBox="0 0 {width} 36" xmlns="http://www.w3.org/2000/svg">
+          <rect x="1" y="1" width="{width - 2}" height="34" rx="8" fill="{BG}" stroke="{border}"/>
+          <text x="{width / 2}" y="23" text-anchor="middle" fill="{TEXT_MAIN}" font-family="monospace" font-size="12.5" font-weight="bold">{esc(label)}</text>
+        </svg>
+        """)
 
 # --- ۹. Footer: ترمینال Everything up-to-date ---
 def gen_footer():

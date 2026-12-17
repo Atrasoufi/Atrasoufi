@@ -1,35 +1,4 @@
-<svg width="820" height="196" viewBox="0 0 820 196" xmlns="http://www.w3.org/2000/svg">
-      <style>
-        .hdr { fill: #d2a8ff; font-family: monospace; font-size: 13px; font-weight: bold; }
-        .name { fill: #e6edf3; font-family: monospace; font-size: 13.5px; font-weight: bold; }
-        .desc { fill: #8b949e; font-family: monospace; font-size: 11px; }
-        .stack { fill: #f778ba; font-family: monospace; font-size: 10.5px; }
-      </style>
-      <rect width="820" height="196" rx="14" fill="#0d1117" stroke="#30363d"/>
-      <text x="26" y="29" class="hdr">// FEATURED REPOSITORIES</text>
-      
-        <rect x="26" y="48" width="376" height="60" rx="10" fill="#161b22" stroke="#30363d"/>
-        <rect x="26" y="48" width="6" height="60" rx="3" fill="#6e40c9"/>
-        <text x="44" y="71" class="name">ecommerce-drf-api</text>
-        <text x="44" y="88" class="desc">Project Lead &amp; Backend Architecture</text>
-        <text x="44" y="101" class="stack">Django • DRF • SimpleJWT • PostgreSQL</text>
-        
-        <rect x="418" y="48" width="376" height="60" rx="10" fill="#161b22" stroke="#30363d"/>
-        <rect x="418" y="48" width="6" height="60" rx="3" fill="#a371f7"/>
-        <text x="436" y="71" class="name">github-activity-visualizer</text>
-        <text x="436" y="88" class="desc">Fresh/Stale Caching &amp; 31 Passing Tests</text>
-        <text x="436" y="101" class="stack">Django • DRF • Docker • Ruff</text>
-        
-        <rect x="26" y="120" width="376" height="60" rx="10" fill="#161b22" stroke="#30363d"/>
-        <rect x="26" y="120" width="6" height="60" rx="3" fill="#d2a8ff"/>
-        <text x="44" y="143" class="name">hangman-python</text>
-        <text x="44" y="160" class="desc">Modular Game with ASCII Stages</text>
-        <text x="44" y="173" class="stack">Python CLI</text>
-        
-        <rect x="418" y="120" width="376" height="60" rx="10" fill="#161b22" stroke="#30363d"/>
-        <rect x="418" y="120" width="6" height="60" rx="3" fill="#f778ba"/>
-        <text x="436" y="143" class="name">zeinab-portfolio</text>
-        <text x="436" y="160" class="desc">Personal Developer Showcase</text>
-        <text x="436" y="173" class="stack">Web Portfolio</text>
-        
+<svg width="820" height="44" viewBox="0 0 820 44" xmlns="http://www.w3.org/2000/svg">
+      <rect width="820" height="44" rx="14" fill="#0d1117" stroke="#30363d"/>
+      <text x="26" y="27" fill="#d2a8ff" font-family="monospace" font-size="13" font-weight="bold">// FEATURED REPOSITORIES</text>
     </svg>
