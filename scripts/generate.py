@@ -1,5 +1,6 @@
-import os
 import html
+import os
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 import requests
@@ -87,6 +88,59 @@ def fetch_github_stats():
         }
 
 
+CALENDAR_QUERY = """
+query($login: String!) {
+  user(login: $login) {
+    contributionsCollection {
+      totalCommitContributions
+      contributionCalendar {
+        totalContributions
+        weeks { contributionDays { date contributionCount contributionLevel } }
+      }
+    }
+  }
+}
+"""
+
+
+def fetch_contributions():
+    if not TOKEN:
+        print("[WARN] GITHUB_TOKEN not set, keeping previous streak SVG")
+        return None
+    try:
+        resp = requests.post(
+            "https://api.github.com/graphql",
+            json={"query": CALENDAR_QUERY, "variables": {"login": USERNAME}},
+            headers=HEADERS,
+            timeout=15,
+        )
+        resp.raise_for_status()
+        body = resp.json()
+        if body.get("errors"):
+            raise RuntimeError(body["errors"])
+        return body["data"]["user"]["contributionsCollection"]
+    except Exception as exc:
+        print(f"[WARN] GraphQL request failed, keeping previous streak SVG: {exc}")
+        return None
+
+
+def compute_streaks(days):
+    """محاسبه (current, longest) از روی لیست روزها به ترتیب زمانی."""
+    longest = run = 0
+    for day in days:
+        run = run + 1 if day["contributionCount"] else 0
+        longest = max(longest, run)
+    # امروز هنوز تمام نشده؛ خالی بودنش streak فعلی را صفر نمی‌کند
+    if days and not days[-1]["contributionCount"]:
+        days = days[:-1]
+    current = 0
+    for day in reversed(days):
+        if not day["contributionCount"]:
+            break
+        current += 1
+    return current, longest
+
+
 def save_svg(filename: str, content: str):
     path = ASSETS_DIR / filename
     path.write_text(content.strip() + "\n", encoding="utf-8")
@@ -96,7 +150,6 @@ def save_svg(filename: str, content: str):
 # --- ۱. Header: گرید پیکسلی + نام + شعار ---
 def gen_header():
     cells = []
-    # ماتریس پیکسلی انتزاعی سمت چپ (شبیه آواتار مربعی)
     pattern = [
         [0, 1, 2, 3, 2, 1, 0],
         [1, 3, 4, 4, 4, 3, 1],
@@ -134,7 +187,7 @@ def gen_header():
       {''.join(cells)}
       <text x="155" y="64" class="title">{esc(DISPLAY_NAME)} <tspan class="accent">@{esc(USERNAME)}</tspan></text>
       <text x="155" y="92" class="sub">{esc(TAGLINE)}</text>
-      <rect x="155" y="106" width="215" height="22" rx="6" fill="#1f1630" stroke="#6e40c9"/>
+      <rect x="155" y="106" width="272" height="22" rx="6" fill="#1f1630" stroke="#6e40c9"/>
       <text x="167" y="121" class="badge">● Open to Backend Roles &amp; Internships</text>
     </svg>
     """
@@ -269,7 +322,6 @@ def gen_languages(stats):
     grid_colors = []
     legend = []
     for idx, (name, pct) in enumerate(langs):
-        color = PALETTE[min(idx, 4)] if idx < 4 else "#f778ba"
         if idx == 0:
             color = "#a371f7"
         elif idx == 1:
@@ -312,42 +364,46 @@ def gen_languages(stats):
     save_svg("05-languages.svg", svg)
 
 
-# --- ۶. Streak: نمودار فعالیت نمایشی سالانه ---
-def gen_streak():
+# --- ۶. Streak: تقویم واقعی یک سال اخیر (GraphQL) ---
+def gen_streak(data):
+    calendar = data["contributionCalendar"]
+    weeks = calendar["weeks"]
+    days = [d for w in weeks for d in w["contributionDays"]]
+    current, longest = compute_streaks(days)
+    colors = {
+        "NONE": GRID_EMPTY,
+        "FIRST_QUARTILE": PALETTE[0],
+        "SECOND_QUARTILE": PALETTE[1],
+        "THIRD_QUARTILE": PALETTE[2],
+        "FOURTH_QUARTILE": PALETTE[4],
+    }
     cells = []
-    for week in range(44):
-        for day in range(7):
-            x = 26 + week * 17.4
-            y = 48 + day * 14
-            level = (week * 3 + day * 5) % 9
-            if 18 <= week <= 24:  # برجسته‌سازی یک بازه تداوم فعالیت (Streak)
-                color = "#f778ba" if level > 3 else "#d2a8ff"
-            elif level < 3:
-                color = GRID_EMPTY
-            elif level < 5:
-                color = PALETTE[0]
-            elif level < 7:
-                color = PALETTE[1]
-            else:
-                color = PALETTE[2]
-            delay = round((week % 12) * 0.05, 2)
+    for week_no, week in enumerate(weeks):
+        for day in week["contributionDays"]:
+            weekday = datetime.fromisoformat(day["date"]).isoweekday() % 7
             cells.append(
-                f'<rect x="{x:.1f}" y="{y}" width="12" height="10" rx="2" fill="{color}" '
-                f'class="twinkle" style="animation-delay:{delay}s"/>'
+                f'<rect x="{26 + week_no * 14.5:.1f}" y="{48 + weekday * 14}" width="11" height="11" rx="2" '
+                f'fill="{colors[day["contributionLevel"]]}" class="twinkle" '
+                f'style="animation-delay:{(week_no % 12) * 0.05:.2f}s"/>'
             )
+    summary = (
+        f'{calendar["totalContributions"]} contributions  •  {data["totalCommitContributions"]} commits  •  '
+        f'current streak: {current}d  •  longest: {longest}d'
+    )
 
     svg = f"""
-    <svg width="820" height="162" viewBox="0 0 820 162" xmlns="http://www.w3.org/2000/svg">
+    <svg width="820" height="176" viewBox="0 0 820 176" xmlns="http://www.w3.org/2000/svg">
       <style>
         .hdr {{ fill: #f778ba; font-family: monospace; font-size: 13px; font-weight: bold; }}
         .sub {{ fill: {TEXT_MUTED}; font-family: monospace; font-size: 11px; }}
         .twinkle {{ animation: beat 3.5s infinite alternate; }}
         @keyframes beat {{ 0% {{ opacity: 0.7; }} 100% {{ opacity: 1; }} }}
       </style>
-      <rect width="820" height="162" rx="14" fill="{BG}" stroke="{CARD_BORDER}"/>
+      <rect width="820" height="176" rx="14" fill="{BG}" stroke="{CARD_BORDER}"/>
       <text x="26" y="29" class="hdr">// CONSISTENCY &amp; STREAK</text>
-      <text x="794" y="29" text-anchor="end" class="sub">Highlighted: Peak Streak Window</text>
+      <text x="794" y="29" text-anchor="end" class="sub">last 12 months</text>
       {''.join(cells)}
+      <text x="26" y="163" class="sub">{esc(summary)}</text>
     </svg>
     """
     save_svg("06-streak.svg", svg)
@@ -436,15 +492,20 @@ def gen_footer():
 
 def main():
     stats = fetch_github_stats()
+    contributions = fetch_contributions()
     gen_header()
     gen_about()
     gen_stack()
-    gen_stats(stats)
-    gen_languages(stats)
-    gen_streak()
+    if stats:
+        gen_stats(stats)
+        gen_languages(stats)
+    if contributions:
+        gen_streak(contributions)
     gen_projects()
     gen_links()
     gen_footer()
+    if os.getenv("GITHUB_ACTIONS") and not (stats and contributions):
+        sys.exit(1)
 
 
 if __name__ == "__main__":
