@@ -6,7 +6,7 @@ import requests
 # --- تنظیمات اصلی پروفایل ---
 USERNAME = "Atrasoufi"
 DISPLAY_NAME = "Zeynab (Atra)"
-TAGLINE = "Python & Django Backend Developer  •  Building • Debugging • Learning • Repeating"
+TAGLINE = "Python &amp; Django Backend Developer  •  Building • Debugging • Learning • Repeating"
 ASSETS_DIR = Path("assets")
 ASSETS_DIR.mkdir(exist_ok=True)
 
@@ -138,7 +138,7 @@ def gen_header():
 # --- ۲. About: شبیه خروجی دستور git log ---
 def gen_about():
     commits = [
-        ("a7c91f2", "HEAD -> main", "Focused on Python, Django, DRF, PostgreSQL & Docker"),
+        ("a7c91f2", "HEAD -&gt; main", "Focused on Python, Django, DRF, PostgreSQL &amp; Docker"),
         ("4e2b8d0", "origin/main", "Project Lead on Atrasoufi/ecommerce-drf-api"),
         ("91f0c3a", "feature/sql", "Optimizing queries with EXPLAIN & Django Debug Toolbar"),
         ("2d5e1b8", "brand/atra", "Sharing dev notes on @BugCoffeeWithAtra"),

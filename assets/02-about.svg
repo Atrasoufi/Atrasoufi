@@ -13,8 +13,8 @@
         <g class="fade" style="animation-delay:0.0s">
           <rect x="26" y="47" width="10" height="10" rx="2" fill="#6e40c9"/>
           <text x="46" y="58" class="sha">a7c91f2</text>
-          <text x="112" y="58" class="ref">(HEAD -> main)</text>
-          <text x="235" y="58" class="msg">Focused on Python, Django, DRF, PostgreSQL & Docker</text>
+          <text x="112" y="58" class="ref">(HEAD -&gt; main)</text>
+          <text x="235" y="58" class="msg">Focused on Python, Django, DRF, PostgreSQL &amp; Docker</text>
         </g>
         
         <g class="fade" style="animation-delay:0.25s">
