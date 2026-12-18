@@ -18,15 +18,15 @@ EMAIL = "z.soofi.n@gmail.com"
 ASSETS_DIR = Path("assets")
 ASSETS_DIR.mkdir(exist_ok=True)
 
-# نقل‌قول‌های روزانه (هر روز یکی به‌صورت خودکار انتخاب می‌شود)
+# جمله‌های فان برنامه‌نویسی و قهوه‌ای (هر روز ۵ تا انتخاب می‌شن و هر ۴۰ ثانیه داخل SVG می‌چرخن)
 DEV_QUOTES = [
-    ("There are only two hard things in Computer Science: cache invalidation, naming things, and off-by-one errors.", "Phil Karlton"),
-    ("First, solve the problem. Then, write the code.", "John Johnson"),
-    ("Simplicity is prerequisite for reliability.", "Edsger W. Dijkstra"),
-    ("Make it work, make it right, make it fast.", "Kent Beck"),
-    ("Talk is cheap. Show me the code.", "Linus Torvalds"),
-    ("Code is like humor. When you have to explain it, it's bad.", "Cory House"),
-    ("Debugging is like being the detective in a crime movie where you are also the murderer.", "Filipe Fortes"),
+    ("It works on my machine. Ship my machine!", "Every Developer Ever"),
+    ("99 little bugs in the code. Take one down, patch it around... 127 little bugs in the code.", "Classic Dev Math"),
+    ("A SQL query walks into a bar, sees two tables and asks: Can I JOIN you?", "Database Humor"),
+    ("Programmer: A machine that turns coffee into code.", "Caffeine Driven Dev"),
+    ("Debugging is like being a detective in a crime movie where you are also the murderer.", "Filipe Fortes"),
+    ("Why do programmers prefer dark mode? Because light attracts bugs.", "Night Owl Logic"),
+    ("There is no place like 127.0.0.1.", "Home Sweet Localhost"),
 ]
 
 # تم‌های رنگی (Dark و Light)
@@ -115,7 +115,7 @@ def fetch_github_stats():
         # محاسبه حجم واقعی کد (Byte Count)
         lang_bytes = {}
         lang_mode = "BY CODE VOLUME"
-        for r in repos[:25]:  # سقف منطقی برای جلوگیری از Rate Limit
+        for r in repos[:25]:
             lang_url = r.get("languages_url")
             if not lang_url:
                 continue
@@ -258,7 +258,7 @@ def map_avatar_colors(lum_grid, ramp):
     return out
 
 
-# --- ۱. Header: آواتار ۴۲×۴۲ Duotone + Scanline + اکلیل‌ها + قهوه ---
+# --- ۱. Header: آواتار ۴۲×۴۲ Duotone + Scanline + اکلیل‌ها ---
 def gen_header(t, lum_grid):
     cells = []
     grid = map_avatar_colors(lum_grid, t["avatar_ramp"])
@@ -588,17 +588,32 @@ def gen_streak(t, data):
     save_svg(f"07-streak{t['suffix']}.svg", svg)
 
 
-# --- ۸. Coffee & Daily Dev Quote Widget ---
+# --- ۸. Coffee & Rotating Fun Dev Quotes Widget (هر جمله ۴۰ ثانیه) ---
 def gen_coffee_quote(t):
-    day_idx = datetime.now(timezone.utc).timetuple().tm_yday % len(DEV_QUOTES)
-    quote, author = DEV_QUOTES[day_idx]
-    # شکستن خطوط بلندتر از ۷۸ کاراکتر
-    line1 = quote[:78]
-    line2 = ""
-    if len(quote) > 78:
-        split_at = quote.rfind(" ", 0, 78)
-        line1 = quote[:split_at]
-        line2 = quote[split_at + 1:]
+    day_seed = datetime.now(timezone.utc).timetuple().tm_yday
+    rotated = DEV_QUOTES[day_seed % len(DEV_QUOTES):] + DEV_QUOTES[:day_seed % len(DEV_QUOTES)]
+    selected = rotated[:5]
+
+    slide_dur = 40  # هر جمله ۴۰ ثانیه
+    total_dur = len(selected) * slide_dur  # ۲۰۰ ثانیه برای ۵ جمله
+    quote_nodes = []
+
+    for i, (quote, author) in enumerate(selected):
+        if len(quote) > 70:
+            split_at = quote.rfind(" ", 0, 70)
+            line1 = quote[:split_at]
+            line2 = quote[split_at + 1:]
+        else:
+            line1, line2 = quote, ""
+
+        delay = i * slide_dur
+        quote_nodes.append(f"""
+        <g class="qslide" style="animation-delay:{delay}s">
+          <text x="26" y="58" class="q">&quot;{esc(line1)}{"" if line2 else "&quot;"}</text>
+          {f'<text x="26" y="76" class="q">{esc(line2)}&quot;</text>' if line2 else ''}
+          <text x="26" y="{96 if line2 else 82}" class="auth">— {esc(author)}</text>
+        </g>
+        """)
 
     svg = f"""
     <svg width="820" height="114" viewBox="0 0 820 114" xmlns="http://www.w3.org/2000/svg">
@@ -607,17 +622,21 @@ def gen_coffee_quote(t):
         .q {{ fill: {t['text_main']}; font-family: monospace; font-size: 12px; font-style: italic; }}
         .auth {{ fill: {t['text_muted']}; font-family: monospace; font-size: 11px; }}
         .steam {{ stroke: {t['steam']}; stroke-width: 2.2; fill: none; stroke-linecap: round; animation: riseSteam 2.4s ease-in-out infinite; }}
+        .qslide {{ opacity: 0; animation: cycleQuote {total_dur}s ease-in-out infinite; }}
         @keyframes riseSteam {{
           0% {{ opacity: 0.1; transform: translateY(3px); }}
           50% {{ opacity: 0.9; transform: translateY(-2px); }}
           100% {{ opacity: 0.1; transform: translateY(-6px); }}
         }}
+        @keyframes cycleQuote {{
+          0% {{ opacity: 0; transform: translateY(4px); }}
+          2%, 18% {{ opacity: 1; transform: translateY(0); }}
+          20%, 100% {{ opacity: 0; transform: translateY(-4px); }}
+        }}
       </style>
       <rect width="820" height="114" rx="14" fill="{t['bg']}" stroke="{t['border']}"/>
       <text x="26" y="30" class="hdr">☕ CURRENT STATUS: Brewing Coffee &amp; Debugging</text>
-      <text x="26" y="58" class="q">&quot;{esc(line1)}{"" if line2 else "&quot;"}</text>
-      {f'<text x="26" y="76" class="q">{esc(line2)}&quot;</text>' if line2 else ''}
-      <text x="26" y="{94 if line2 else 82}" class="auth">— {esc(author)}</text>
+      {''.join(quote_nodes)}
       <!-- فنجون قهوه‌ی پیکسلی بخارکننده -->
       <g transform="translate(722, 24)">
         <path d="M 16,14 Q 12,7 16,1" class="steam" style="animation-delay:0s"/>

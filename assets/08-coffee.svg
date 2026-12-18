@@ -4,17 +4,51 @@
         .q { fill: #e6edf3; font-family: monospace; font-size: 12px; font-style: italic; }
         .auth { fill: #8b949e; font-family: monospace; font-size: 11px; }
         .steam { stroke: #d2a8ff; stroke-width: 2.2; fill: none; stroke-linecap: round; animation: riseSteam 2.4s ease-in-out infinite; }
+        .qslide { opacity: 0; animation: cycleQuote 200s ease-in-out infinite; }
         @keyframes riseSteam {
           0% { opacity: 0.1; transform: translateY(3px); }
           50% { opacity: 0.9; transform: translateY(-2px); }
           100% { opacity: 0.1; transform: translateY(-6px); }
         }
+        @keyframes cycleQuote {
+          0% { opacity: 0; transform: translateY(4px); }
+          2%, 18% { opacity: 1; transform: translateY(0); }
+          20%, 100% { opacity: 0; transform: translateY(-4px); }
+        }
       </style>
       <rect width="820" height="114" rx="14" fill="#0d1117" stroke="#30363d"/>
       <text x="26" y="30" class="hdr">☕ CURRENT STATUS: Brewing Coffee &amp; Debugging</text>
-      <text x="26" y="58" class="q">&quot;Simplicity is prerequisite for reliability.&quot;</text>
       
-      <text x="26" y="82" class="auth">— Edsger W. Dijkstra</text>
+        <g class="qslide" style="animation-delay:0s">
+          <text x="26" y="58" class="q">&quot;A SQL query walks into a bar, sees two tables and asks: Can I JOIN</text>
+          <text x="26" y="76" class="q">you?&quot;</text>
+          <text x="26" y="96" class="auth">— Database Humor</text>
+        </g>
+        
+        <g class="qslide" style="animation-delay:40s">
+          <text x="26" y="58" class="q">&quot;Programmer: A machine that turns coffee into code.&quot;</text>
+          
+          <text x="26" y="82" class="auth">— Caffeine Driven Dev</text>
+        </g>
+        
+        <g class="qslide" style="animation-delay:80s">
+          <text x="26" y="58" class="q">&quot;Debugging is like being a detective in a crime movie where you are</text>
+          <text x="26" y="76" class="q">also the murderer.&quot;</text>
+          <text x="26" y="96" class="auth">— Filipe Fortes</text>
+        </g>
+        
+        <g class="qslide" style="animation-delay:120s">
+          <text x="26" y="58" class="q">&quot;Why do programmers prefer dark mode? Because light attracts bugs.&quot;</text>
+          
+          <text x="26" y="82" class="auth">— Night Owl Logic</text>
+        </g>
+        
+        <g class="qslide" style="animation-delay:160s">
+          <text x="26" y="58" class="q">&quot;There is no place like 127.0.0.1.&quot;</text>
+          
+          <text x="26" y="82" class="auth">— Home Sweet Localhost</text>
+        </g>
+        
       <!-- فنجون قهوه‌ی پیکسلی بخارکننده -->
       <g transform="translate(722, 24)">
         <path d="M 16,14 Q 12,7 16,1" class="steam" style="animation-delay:0s"/>
