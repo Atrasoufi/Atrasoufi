@@ -9,27 +9,27 @@
       <rect width="820" height="190" rx="14" fill="#0d1117" stroke="#30363d"/>
       <text x="26" y="29" class="hdr">// GITHUB STATS (LIVE API)</text>
       
-        <rect x="46" y="128" width="64" height="9" rx="2" fill="#f778ba" class="rise" style="animation-delay:0.00s"/>
-        <text x="78" y="156" text-anchor="middle" class="val">0</text>
+        <rect x="46" y="128" width="64" height="9" rx="2" fill="#f778ba" class="rise" style="animation-delay:0.00s"/><rect x="46" y="116" width="64" height="9" rx="2" fill="#f778ba" class="rise" style="animation-delay:0.14s"/><rect x="46" y="104" width="64" height="9" rx="2" fill="#f778ba" class="rise" style="animation-delay:0.28s"/><rect x="46" y="92" width="64" height="9" rx="2" fill="#f778ba" class="rise" style="animation-delay:0.42s"/><rect x="46" y="80" width="64" height="9" rx="2" fill="#f778ba" class="rise" style="animation-delay:0.56s"/><rect x="46" y="68" width="64" height="9" rx="2" fill="#f778ba" class="rise" style="animation-delay:0.70s"/><rect x="46" y="56" width="64" height="9" rx="2" fill="#f778ba" class="rise" style="animation-delay:0.84s"/><rect x="46" y="44" width="64" height="9" rx="2" fill="#f778ba" class="rise" style="animation-delay:0.98s"/>
+        <text x="78" y="156" text-anchor="middle" class="val">439</text>
         <text x="78" y="172" text-anchor="middle" class="lbl">Commits</text>
         
         <rect x="170" y="128" width="64" height="9" rx="2" fill="#d2a8ff" class="rise" style="animation-delay:0.15s"/>
-        <text x="202" y="156" text-anchor="middle" class="val">0</text>
+        <text x="202" y="156" text-anchor="middle" class="val">61</text>
         <text x="202" y="172" text-anchor="middle" class="lbl">PRs</text>
         
-        <rect x="294" y="128" width="64" height="9" rx="2" fill="#a371f7" class="rise" style="animation-delay:0.30s"/>
-        <text x="326" y="156" text-anchor="middle" class="val">0</text>
+        <rect x="294" y="128" width="64" height="9" rx="2" fill="#a371f7" class="rise" style="animation-delay:0.30s"/><rect x="294" y="116" width="64" height="9" rx="2" fill="#a371f7" class="rise" style="animation-delay:0.44s"/>
+        <text x="326" y="156" text-anchor="middle" class="val">88</text>
         <text x="326" y="172" text-anchor="middle" class="lbl">Issues</text>
         
-        <rect x="418" y="128" width="64" height="9" rx="2" fill="#f778ba" class="rise" style="animation-delay:0.45s"/><rect x="418" y="116" width="64" height="9" rx="2" fill="#f778ba" class="rise" style="animation-delay:0.59s"/><rect x="418" y="104" width="64" height="9" rx="2" fill="#f778ba" class="rise" style="animation-delay:0.73s"/><rect x="418" y="92" width="64" height="9" rx="2" fill="#f778ba" class="rise" style="animation-delay:0.87s"/><rect x="418" y="80" width="64" height="9" rx="2" fill="#f778ba" class="rise" style="animation-delay:1.01s"/><rect x="418" y="68" width="64" height="9" rx="2" fill="#f778ba" class="rise" style="animation-delay:1.15s"/><rect x="418" y="56" width="64" height="9" rx="2" fill="#f778ba" class="rise" style="animation-delay:1.29s"/>
+        <rect x="418" y="128" width="64" height="9" rx="2" fill="#f778ba" class="rise" style="animation-delay:0.45s"/>
         <text x="450" y="156" text-anchor="middle" class="val">30</text>
         <text x="450" y="172" text-anchor="middle" class="lbl">Repos</text>
         
-        <rect x="542" y="128" width="64" height="9" rx="2" fill="#d2a8ff" class="rise" style="animation-delay:0.60s"/><rect x="542" y="116" width="64" height="9" rx="2" fill="#d2a8ff" class="rise" style="animation-delay:0.74s"/><rect x="542" y="104" width="64" height="9" rx="2" fill="#d2a8ff" class="rise" style="animation-delay:0.88s"/>
+        <rect x="542" y="128" width="64" height="9" rx="2" fill="#d2a8ff" class="rise" style="animation-delay:0.60s"/>
         <text x="574" y="156" text-anchor="middle" class="val">12</text>
         <text x="574" y="172" text-anchor="middle" class="lbl">Stars</text>
         
-        <rect x="666" y="128" width="64" height="9" rx="2" fill="#a371f7" class="rise" style="animation-delay:0.75s"/><rect x="666" y="116" width="64" height="9" rx="2" fill="#a371f7" class="rise" style="animation-delay:0.89s"/><rect x="666" y="104" width="64" height="9" rx="2" fill="#a371f7" class="rise" style="animation-delay:1.03s"/><rect x="666" y="92" width="64" height="9" rx="2" fill="#a371f7" class="rise" style="animation-delay:1.17s"/><rect x="666" y="80" width="64" height="9" rx="2" fill="#a371f7" class="rise" style="animation-delay:1.31s"/><rect x="666" y="68" width="64" height="9" rx="2" fill="#a371f7" class="rise" style="animation-delay:1.45s"/><rect x="666" y="56" width="64" height="9" rx="2" fill="#a371f7" class="rise" style="animation-delay:1.59s"/><rect x="666" y="44" width="64" height="9" rx="2" fill="#a371f7" class="rise" style="animation-delay:1.73s"/>
+        <rect x="666" y="128" width="64" height="9" rx="2" fill="#a371f7" class="rise" style="animation-delay:0.75s"/>
         <text x="698" y="156" text-anchor="middle" class="val">36</text>
         <text x="698" y="172" text-anchor="middle" class="lbl">Followers</text>
         
