@@ -34,7 +34,7 @@
         <text x="574" y="172" text-anchor="middle" class="lbl">Stars</text>
         
         <rect x="666" y="128" width="64" height="9" rx="2" fill="#a371f7" class="rise" style="animation-delay:0.75s"/>
-        <text x="698" y="156" text-anchor="middle" class="val">35</text>
+        <text x="698" y="156" text-anchor="middle" class="val">36</text>
         <text x="698" y="172" text-anchor="middle" class="lbl">Followers</text>
         
     </svg>
