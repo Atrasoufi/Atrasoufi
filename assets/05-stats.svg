@@ -1,0 +1,36 @@
+<svg width="820" height="190" viewBox="0 0 820 190" xmlns="http://www.w3.org/2000/svg">
+      <style>
+        .hdr { fill: #f778ba; font-family: monospace; font-size: 13px; font-weight: bold; }
+        .val { fill: #e6edf3; font-family: monospace; font-size: 16px; font-weight: bold; }
+        .lbl { fill: #8b949e; font-family: monospace; font-size: 11.5px; }
+        .rise { opacity: 0; animation: towerLoop 7.5s ease-in-out infinite; }
+        @keyframes towerLoop { 0%, 8% { opacity: 0; transform: translateY(10px); } 20%, 76% { opacity: 1; transform: translateY(0); } 90%, 100% { opacity: 0; transform: translateY(6px); } }
+      </style>
+      <rect width="820" height="190" rx="14" fill="#0d1117" stroke="#30363d"/>
+      <text x="26" y="29" class="hdr">// GITHUB STATS (LIVE API)</text>
+      
+        <rect x="46" y="128" width="64" height="9" rx="2" fill="#f778ba" class="rise" style="animation-delay:0.00s"/>
+        <text x="78" y="156" text-anchor="middle" class="val">0</text>
+        <text x="78" y="172" text-anchor="middle" class="lbl">Commits</text>
+        
+        <rect x="170" y="128" width="64" height="9" rx="2" fill="#d2a8ff" class="rise" style="animation-delay:0.15s"/>
+        <text x="202" y="156" text-anchor="middle" class="val">0</text>
+        <text x="202" y="172" text-anchor="middle" class="lbl">PRs</text>
+        
+        <rect x="294" y="128" width="64" height="9" rx="2" fill="#a371f7" class="rise" style="animation-delay:0.30s"/>
+        <text x="326" y="156" text-anchor="middle" class="val">0</text>
+        <text x="326" y="172" text-anchor="middle" class="lbl">Issues</text>
+        
+        <rect x="418" y="128" width="64" height="9" rx="2" fill="#f778ba" class="rise" style="animation-delay:0.45s"/><rect x="418" y="116" width="64" height="9" rx="2" fill="#f778ba" class="rise" style="animation-delay:0.59s"/><rect x="418" y="104" width="64" height="9" rx="2" fill="#f778ba" class="rise" style="animation-delay:0.73s"/><rect x="418" y="92" width="64" height="9" rx="2" fill="#f778ba" class="rise" style="animation-delay:0.87s"/><rect x="418" y="80" width="64" height="9" rx="2" fill="#f778ba" class="rise" style="animation-delay:1.01s"/><rect x="418" y="68" width="64" height="9" rx="2" fill="#f778ba" class="rise" style="animation-delay:1.15s"/><rect x="418" y="56" width="64" height="9" rx="2" fill="#f778ba" class="rise" style="animation-delay:1.29s"/>
+        <text x="450" y="156" text-anchor="middle" class="val">30</text>
+        <text x="450" y="172" text-anchor="middle" class="lbl">Repos</text>
+        
+        <rect x="542" y="128" width="64" height="9" rx="2" fill="#d2a8ff" class="rise" style="animation-delay:0.60s"/><rect x="542" y="116" width="64" height="9" rx="2" fill="#d2a8ff" class="rise" style="animation-delay:0.74s"/><rect x="542" y="104" width="64" height="9" rx="2" fill="#d2a8ff" class="rise" style="animation-delay:0.88s"/>
+        <text x="574" y="156" text-anchor="middle" class="val">12</text>
+        <text x="574" y="172" text-anchor="middle" class="lbl">Stars</text>
+        
+        <rect x="666" y="128" width="64" height="9" rx="2" fill="#a371f7" class="rise" style="animation-delay:0.75s"/><rect x="666" y="116" width="64" height="9" rx="2" fill="#a371f7" class="rise" style="animation-delay:0.89s"/><rect x="666" y="104" width="64" height="9" rx="2" fill="#a371f7" class="rise" style="animation-delay:1.03s"/><rect x="666" y="92" width="64" height="9" rx="2" fill="#a371f7" class="rise" style="animation-delay:1.17s"/><rect x="666" y="80" width="64" height="9" rx="2" fill="#a371f7" class="rise" style="animation-delay:1.31s"/><rect x="666" y="68" width="64" height="9" rx="2" fill="#a371f7" class="rise" style="animation-delay:1.45s"/><rect x="666" y="56" width="64" height="9" rx="2" fill="#a371f7" class="rise" style="animation-delay:1.59s"/><rect x="666" y="44" width="64" height="9" rx="2" fill="#a371f7" class="rise" style="animation-delay:1.73s"/>
+        <text x="698" y="156" text-anchor="middle" class="val">36</text>
+        <text x="698" y="172" text-anchor="middle" class="lbl">Followers</text>
+        
+    </svg>

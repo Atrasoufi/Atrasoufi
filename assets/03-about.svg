@@ -1,0 +1,48 @@
+<svg width="820" height="175" viewBox="0 0 820 175" xmlns="http://www.w3.org/2000/svg">
+      <style>
+        .hdr { fill: #f778ba; font-family: monospace; font-size: 13px; font-weight: bold; }
+        .sha { fill: #d2a8ff; font-family: monospace; font-size: 12.5px; }
+        .ref { fill: #a371f7; font-family: monospace; font-size: 11.5px; }
+        .msg { fill: #e6edf3; font-family: monospace; font-size: 12.5px; }
+        .branch {
+          stroke: #6e40c9; stroke-width: 2;
+          stroke-dasharray: 100; stroke-dashoffset: 100;
+          animation: drawLine 9s ease-in-out infinite;
+        }
+        .fade { opacity: 0; animation: logLoop 9s ease-in-out infinite; }
+        @keyframes drawLine { 0%, 4% { stroke-dashoffset: 100; opacity: 0.3; } 28%, 78% { stroke-dashoffset: 0; opacity: 1; } 92%, 100% { stroke-dashoffset: 100; opacity: 0.3; } }
+        @keyframes logLoop { 0%, 6% { opacity: 0; transform: translateX(-10px); } 16%, 78% { opacity: 1; transform: translateX(0); } 92%, 100% { opacity: 0; transform: translateX(0); } }
+      </style>
+      <rect width="820" height="175" rx="14" fill="#0d1117" stroke="#30363d"/>
+      <text x="26" y="30" class="hdr">$ git log --graph --oneline --decorate -n 4</text>
+      <line x1="31" y1="52" x2="31" y2="140" class="branch"/>
+      
+        <g class="fade" style="animation-delay:0.00s">
+          <rect x="26" y="47" width="10" height="10" rx="2" fill="#6e40c9"/>
+          <text x="46" y="58" class="sha">a7c91f2</text>
+          <text x="112" y="58" class="ref">(HEAD -&gt; main)</text>
+          <text x="235" y="58" class="msg">Focused on Python, Django, DRF, PostgreSQL &amp; Docker</text>
+        </g>
+        
+        <g class="fade" style="animation-delay:0.35s">
+          <rect x="26" y="75" width="10" height="10" rx="2" fill="#a371f7"/>
+          <text x="46" y="86" class="sha">4e2b8d0</text>
+          <text x="112" y="86" class="ref">(origin/main)</text>
+          <text x="235" y="86" class="msg">Project Lead on Atrasoufi/ecommerce-drf-api</text>
+        </g>
+        
+        <g class="fade" style="animation-delay:0.70s">
+          <rect x="26" y="103" width="10" height="10" rx="2" fill="#d2a8ff"/>
+          <text x="46" y="114" class="sha">91f0c3a</text>
+          <text x="112" y="114" class="ref">(feature/sql)</text>
+          <text x="235" y="114" class="msg">Optimizing queries with EXPLAIN &amp; Django Debug Toolbar</text>
+        </g>
+        
+        <g class="fade" style="animation-delay:1.05s">
+          <rect x="26" y="131" width="10" height="10" rx="2" fill="#f778ba"/>
+          <text x="46" y="142" class="sha">2d5e1b8</text>
+          <text x="112" y="142" class="ref">(brand/atra)</text>
+          <text x="235" y="142" class="msg">Sharing dev notes on @BugCoffeeWithAtra</text>
+        </g>
+        
+    </svg>
