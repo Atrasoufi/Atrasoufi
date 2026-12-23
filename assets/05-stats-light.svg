@@ -22,7 +22,7 @@
         <text x="326" y="172" text-anchor="middle" class="lbl">Issues</text>
         
         <rect x="418" y="128" width="64" height="9" rx="2" fill="#bf3989" class="rise" style="animation-delay:0.45s"/>
-        <text x="450" y="156" text-anchor="middle" class="val">30</text>
+        <text x="450" y="156" text-anchor="middle" class="val">31</text>
         <text x="450" y="172" text-anchor="middle" class="lbl">Repos</text>
         
         <rect x="542" y="128" width="64" height="9" rx="2" fill="#6639ba" class="rise" style="animation-delay:0.60s"/>
