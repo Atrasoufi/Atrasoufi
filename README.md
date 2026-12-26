@@ -1,3 +1,9 @@
+**Junior Python / Django Backend Developer** specializing in RESTful APIs (DRF), PostgreSQL, Docker, and automated testing.  
+Building modular backend systems, resilient caching layers, and ETL data pipelines with clean architecture and CI workflows.  
+**Top Backend Projects:** [ecommerce-drf-api](https://github.com/Atrasoufi/ecommerce-drf-api) · [github-activity-visualizer](https://github.com/Atrasoufi/github-activity-visualizer) · [Namazu](https://github.com/Atrasoufi/Namazu)
+
+---
+
 <div align="center">
 
 <picture>
