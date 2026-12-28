@@ -20,33 +20,33 @@
       <text x="26" y="30" class="hdr">☕ CURRENT STATUS: Brewing Coffee &amp; Debugging</text>
       
         <g class="qslide" style="animation-delay:0s">
-          <text x="26" y="58" class="q">&quot;Debugging is like being a detective in a crime movie where you are</text>
-          <text x="26" y="76" class="q">also the murderer.&quot;</text>
-          <text x="26" y="96" class="auth">— Filipe Fortes</text>
-        </g>
-        
-        <g class="qslide" style="animation-delay:40s">
           <text x="26" y="58" class="q">&quot;Why do programmers prefer dark mode? Because light attracts bugs.&quot;</text>
           
           <text x="26" y="82" class="auth">— Night Owl Logic</text>
         </g>
         
-        <g class="qslide" style="animation-delay:80s">
+        <g class="qslide" style="animation-delay:40s">
           <text x="26" y="58" class="q">&quot;There is no place like 127.0.0.1.&quot;</text>
           
           <text x="26" y="82" class="auth">— Home Sweet Localhost</text>
         </g>
         
-        <g class="qslide" style="animation-delay:120s">
+        <g class="qslide" style="animation-delay:80s">
           <text x="26" y="58" class="q">&quot;It works on my machine. Ship my machine!&quot;</text>
           
           <text x="26" y="82" class="auth">— Every Developer Ever</text>
         </g>
         
-        <g class="qslide" style="animation-delay:160s">
+        <g class="qslide" style="animation-delay:120s">
           <text x="26" y="58" class="q">&quot;99 little bugs in the code. Take one down, patch it around... 127</text>
           <text x="26" y="76" class="q">little bugs in the code.&quot;</text>
           <text x="26" y="96" class="auth">— Classic Dev Math</text>
+        </g>
+        
+        <g class="qslide" style="animation-delay:160s">
+          <text x="26" y="58" class="q">&quot;A SQL query walks into a bar, sees two tables and asks: Can I JOIN</text>
+          <text x="26" y="76" class="q">you?&quot;</text>
+          <text x="26" y="96" class="auth">— Database Humor</text>
         </g>
         
       <!-- فنجون قهوه‌ی پیکسلی بخارکننده -->
