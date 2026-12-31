@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="56" viewBox="0 0 820 56" role="img" aria-label="Live Resume at atrasoufi.github.io">
+  <rect x="0.75" y="0.75" width="818.5" height="54.5" rx="14" fill="#0d1117" stroke="#2d3348" stroke-width="1"/>
+  <text x="26" y="33" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="13.5">
+    <tspan fill="#ff4fa3" font-weight="700">$</tspan>
+    <tspan fill="#a78bfa"> open </tspan>
+    <tspan fill="#f0f6fc" font-weight="600">atrasoufi.github.io</tspan>
+    <tspan fill="#8b949e">  ·  Interactive Resume + PDF</tspan>
+  </text>
+  <rect x="660" y="13" width="134" height="30" rx="7" fill="#181326" stroke="#7c3aed" stroke-opacity="0.75" stroke-width="1"/>
+  <circle cx="682" cy="28" r="3.8" fill="#ff4fa3">
+    <animate attributeName="opacity" values="1;0.3;1" dur="2.2s" repeatCount="indefinite"/>
+  </circle>
+  <text x="696" y="32" text-anchor="start" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="12" font-weight="600" fill="#e9d5ff">Live Resume</text>
+</svg>
