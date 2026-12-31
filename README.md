@@ -12,8 +12,6 @@ Building modular backend systems, resilient caching layers, and ETL data pipelin
   <img alt="Header" src="assets/01-header.svg" width="820">
 </picture>
 
-<br/><br/>
-
 <br/>
 
 <a href="https://atrasoufi.github.io">
@@ -25,8 +23,6 @@ Building modular backend systems, resilient caching layers, and ETL data pipelin
 </a>
 
 <br/>
-
-<br/><br/>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/02-focus.svg">
