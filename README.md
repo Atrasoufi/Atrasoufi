@@ -14,9 +14,17 @@ Building modular backend systems, resilient caching layers, and ETL data pipelin
 
 <br/><br/>
 
+<br/>
+
 <a href="https://atrasoufi.github.io">
-  <img alt="Live Resume" src="https://img.shields.io/badge/Live_Resume-atrasoufi.github.io-f472b6?style=for-the-badge&amp;labelColor=070b14">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/01b-resume.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/01b-resume-light.svg">
+    <img alt="Live Resume — atrasoufi.github.io" src="assets/01b-resume.svg" width="820">
+  </picture>
 </a>
+
+<br/>
 
 <br/><br/>
 
